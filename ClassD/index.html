@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>הכנה למבחן מתמטיקה — מעיין 🌟</title>
+<style>
+  * { box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
+  body { margin:0; background: linear-gradient(135deg,#fdfbfb,#ebedee); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px; }
+  .card { background:#fff; border-radius:24px; box-shadow:0 10px 40px rgba(0,0,0,.15); max-width:640px; width:100%; padding:28px; text-align:center; }
+  h1 { color:#6a11cb; margin:0 0 4px; font-size:28px; }
+  .sub { color:#888; margin-bottom:18px; }
+  .topic { display:inline-block; background:#f3e8ff; color:#6a11cb; border-radius:999px; padding:4px 16px; font-weight:bold; margin-bottom:14px; }
+  .question { font-size:30px; font-weight:bold; color:#222; margin:18px 0 8px; direction:ltr; unicode-bidi:embed; }
+  .question.he { direction:rtl; font-size:24px; }
+  .hint { color:#666; font-size:16px; min-height:22px; }
+  .answers { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:20px 0; }
+  button.ans { font-size:22px; padding:16px; border:3px solid #e0e0e0; border-radius:16px; background:#fafafa; cursor:pointer; transition:.15s; direction:ltr; }
+  button.ans:hover { border-color:#6a11cb; transform:scale(1.03); }
+  button.ans.correct { background:#d4edda; border-color:#28a745; }
+  button.ans.wrong { background:#f8d7da; border-color:#dc3545; }
+  button.ans:disabled { cursor:default; transform:none; }
+  .feedback { font-size:20px; font-weight:bold; min-height:30px; }
+  .score { display:flex; justify-content:space-around; background:#f8f9fa; border-radius:16px; padding:12px; margin-top:16px; font-size:18px; }
+  .next { background:linear-gradient(135deg,#6a11cb,#2575fc); color:#fff; border:none; font-size:20px; padding:14px 36px; border-radius:999px; cursor:pointer; margin-top:14px; display:none; }
+  .next:hover { opacity:.9; }
+  .stars { font-size:26px; letter-spacing:4px; min-height:34px; }
+  select { font-size:16px; padding:8px; border-radius:10px; border:2px solid #ddd; margin-bottom:6px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🌟 הכנה למבחן של מעיין 🌟</h1>
+  <div class="sub">כיתה ד׳ — מתמטיקה</div>
+  <select id="topicSelect" onchange="newQuestion()">
+    <option value="all">כל הנושאים ביחד 🎲</option>
+    <option value="decimal">המבנה העשרוני עד מיליון</option>
+    <option value="addsub">חיבור וחיסור עם המרה</option>
+    <option value="muldiv">כפל וחילוק עד 200</option>
+    <option value="distributive">חוק הפילוג</option>
+    <option value="order">סדר פעולות חשבון</option>
+    <option value="rounding">עיגול מספרים</option>
+    <option value="fractions">שברים</option>
+    <option value="geometry">גאומטריה — מצולעים ואלכסונים</option>
+  </select>
+  <div><span class="topic" id="topicLabel"></span></div>
+  <div class="question" id="question"></div>
+  <div class="hint" id="hint"></div>
+  <div class="answers" id="answers"></div>
+  <div class="feedback" id="feedback"></div>
+  <div class="stars" id="stars"></div>
+  <button class="next" id="nextBtn" onclick="newQuestion()">שאלה הבאה ➡️</button>
+  <div class="score">
+    <div>✅ נכון: <b id="good">0</b></div>
+    <div>❌ טעיתי: <b id="bad">0</b></div>
+    <div>🔥 רצף: <b id="streak">0</b></div>
+  </div>
+</div>
+<script>
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rnd(0,a.length-1)];
+const fmt=n=>n.toLocaleString('en-US');
+let good=0,bad=0,streak=0,current=null;
+
+function makeOptions(ans, spread){
+  const set=new Set([ans]);
+  while(set.size<4){
+    let d=pick([-2,-1,1,2,10,-10,100,-100])*rnd(1,spread||3);
+    if(ans+d>=0 && ans+d!==ans) set.add(ans+d);
+  }
+  return [...set].sort(()=>Math.random()-.5);
+}
+function q(topic,label,text,ans,options,hint,he){
+  return {topic,label,text,ans,options:options||makeOptions(ans),hint:hint||'',he:!!he};
+}
+
+const generators={
+ decimal(){ const t=rnd(1,4);
+   if(t===1){ const n=rnd(1000,99999); const places=[['יחידות',1],['עשרות',10],['מאות',100],['אלפים',1000],['עשרות אלפים',10000]];
+     const [name,val]=pick(places.filter(p=>n>=p[1])); const digit=Math.floor(n/val)%10;
+     return q('decimal','המבנה העשרוני',`במספר ${fmt(n)} — מהי ספרת ה${name}?`,digit,[...new Set([digit,(digit+1)%10,(digit+3)%10,(digit+7)%10])].sort(()=>Math.random()-.5),'','he'); }
+   if(t===2){ let n,places,name,val,digit;
+     do{ n=rnd(1000,9999); places=[['עשרות',10],['מאות',100],['אלפים',1000]];
+       [name,val]=pick(places); digit=Math.floor(n/val)%10; }while(digit===0);
+     const ans=digit*val;
+     const cand=[ans,digit,digit*val*10,digit*Math.max(1,val/10),(digit%9+1)*val,digit*1000,digit*100];
+     const opts=[...new Set(cand)].slice(0,4).map(fmt).sort(()=>Math.random()-.5);
+     return q('decimal','המבנה העשרוני',`במספר ${fmt(n)} — ספרת ה${name} היא ${digit}. מהו הערך שלה?`,ans,opts,'הערך = הספרה כפול המקום שלה','he'); }
+   if(t===3){ const a=rnd(1000,99999); let b=rnd(1000,99999); if(a===b)b+=111;
+     return q('decimal','המבנה העשרוני',`איזה מספר גדול יותר?`,Math.max(a,b),[a,b].map(fmt),'','he'); }
+   const a=rnd(1,9)*10000+rnd(0,9)*1000+rnd(0,9)*100+rnd(0,9)*10+rnd(0,9);
+   return q('decimal','המבנה העשרוני',`איך כותבים בספרות: ${Math.floor(a/10000)} עשרות אלפים, ${Math.floor(a/1000)%10} אלפים, ${Math.floor(a/100)%10} מאות, ${Math.floor(a/10)%10} עשרות ו־${a%10} יחידות?`,a,makeOptions(a,9).map(fmt),'','he');
+ },
+ addsub(){ if(Math.random()<.5){ const a=rnd(350,6500),b=rnd(350,10000-a);
+     return q('addsub','חיבור עם המרה',`${fmt(a)} + ${fmt(b)} = ?`,a+b,makeOptions(a+b,10).map(fmt)); }
+   let a=rnd(1000,9999),b=rnd(350,a-200);
+   return q('addsub','חיסור עם המרה',`${fmt(a)} − ${fmt(b)} = ?`,a-b,makeOptions(a-b,10).map(fmt));
+ },
+ muldiv(){ const t=rnd(1,3);
+   if(t===1){ const a=rnd(3,12),b=rnd(3,9); return q('muldiv','כפל',`${a} × ${b} = ?`,a*b,makeOptions(a*b,4)); }
+   if(t===2){ const b=rnd(3,10),ans=rnd(3,12); return q('muldiv','חילוק',`${b*ans} ÷ ${b} = ?`,ans,makeOptions(ans,3)); }
+   const a=rnd(11,15),b=rnd(3,6); return q('muldiv','כפל',`${a} × ${b} = ?`,a*b,makeOptions(a*b,5),'טיפ: פרקי את המספר לעשרות ויחידות');
+ },
+ distributive(){ const a=rnd(3,6),b=rnd(11,15);
+   if(Math.random()<.5) return q('distributive','חוק הפילוג',`${a} × ${b} = ${a} × 10 + ${a} × ?`,b-10,makeOptions(b-10,2));
+   const c=rnd(2,9); return q('distributive','חוק הפילוג',`${a} × (${b} + ${c}) = ${a}×${b} + ${a}×${c} = ?`,a*(b+c),makeOptions(a*(b+c),5));
+ },
+ order(){ const t=rnd(1,4); const a=rnd(2,15),b=rnd(2,6),c=rnd(2,6);
+   if(t===1) return q('order','סדר פעולות',`${a} + ${b} × ${c} = ?`,a+b*c,makeOptions(a+b*c,5),'קודם כפל, אחר כך חיבור!');
+   if(t===2) return q('order','סדר פעולות',`(${a} + ${b}) × ${c} = ?`,(a+b)*c,makeOptions((a+b)*c,5),'קודם מה שבסוגריים!');
+   if(t===3){ const d=b*c; return q('order','סדר פעולות',`${a} + ${d} ÷ ${b} = ?`,a+c,makeOptions(a+c,3),'קודם חילוק, אחר כך חיבור!'); }
+   const a2=rnd(c+1,15);
+   return q('order','סדר פעולות',`${a2*b} − ${b} × ${c} = ?`,a2*b-b*c,makeOptions(a2*b-b*c,5),'קודם כפל, אחר כך חיסור!');
+ },
+ rounding(){ const t=rnd(1,3);
+   const roundOpts=(ans,step)=>[ans,ans+step,Math.max(0,ans-step),ans+2*step].filter((v,i,arr)=>arr.indexOf(v)===i).concat(ans+3*step).slice(0,4).map(fmt).sort(()=>Math.random()-.5);
+   if(t===1){ const n=rnd(100,9999); const ans=Math.round(n/10)*10;
+     return q('rounding','עיגול מספרים',`עגלי את ${fmt(n)} לעשרות הקרובות`,ans,roundOpts(ans,10),'מסתכלים על ספרת היחידות','he'); }
+   if(t===2){ const n=rnd(100,9999); const ans=Math.round(n/100)*100;
+     return q('rounding','עיגול מספרים',`עגלי את ${fmt(n)} למאות הקרובות`,ans,roundOpts(ans,100),'מסתכלים על ספרת העשרות','he'); }
+   const n=rnd(1000,9999); const ans=Math.round(n/1000)*1000;
+   return q('rounding','עיגול מספרים',`עגלי את ${fmt(n)} לאלפים הקרובים`,ans,roundOpts(ans,1000),'מסתכלים על ספרת המאות','he');
+ },
+ fractions(){ const t=rnd(1,4); const den=pick([2,3,4,5,6,8,10]); const num=rnd(1,den-1);
+   if(t===1) return q('fractions','שברים',`בשבר ${num}/${den} — מהו המכנה?`,den,makeOptions(den,2),'המכנה הוא המספר שלמטה — לכמה חלקים שווים חילקנו את השלם','he');
+   if(t===2) return q('fractions','שברים',`בשבר ${num}/${den} — מהו המונה?`,num,makeOptions(num,2),'המונה הוא המספר שלמעלה — כמה חלקים לקחנו','he');
+   if(t===3){ const whole=den*rnd(2,9); return q('fractions','שברים',`כמה זה ${num}/${den} מתוך ${whole}?`,whole/den*num,makeOptions(whole/den*num,3),'קודם מחלקים במכנה, אחר כך כופלים במונה','he'); }
+   const shapes={2:'חצי',3:'שליש',4:'רבע',5:'חמישית',6:'שישית',8:'שמינית',10:'עשירית'};
+   return q('fractions','שברים',`איך קוראים לשבר 1/${den}?`,shapes[den],Object.values(shapes).filter(s=>s!==shapes[den]).sort(()=>Math.random()-.5).slice(0,3).concat(shapes[den]).sort(()=>Math.random()-.5),'','he');
+ },
+ geometry(){ const polys=[[3,'משולש'],[4,'מרובע'],[5,'מחומש'],[6,'משושה'],[7,'משובע'],[8,'מתומן']];
+   const t=rnd(1,4); const [sides,name]=pick(polys);
+   if(t===1) return q('geometry','גאומטריה',`כמה צלעות יש ל${name}?`,sides,makeOptions(sides,1),'','he');
+   if(t===2) return q('geometry','גאומטריה',`כמה קודקודים יש ל${name}?`,sides,makeOptions(sides,1),'מספר הקודקודים שווה למספר הצלעות','he');
+   if(t===3){ const diag=sides*(sides-3)/2; return q('geometry','גאומטריה',`כמה אלכסונים יש ל${name}?`,diag,[...new Set([diag,diag+1,Math.max(0,diag-1),diag+2,diag+3])].slice(0,4).sort(()=>Math.random()-.5),'אלכסון מחבר שני קודקודים לא סמוכים','he'); }
+   return q('geometry','גאומטריה',`מצולע בעל ${sides} צלעות נקרא...`,name,polys.filter(p=>p[1]!==name).map(p=>p[1]).sort(()=>Math.random()-.5).slice(0,3).concat(name).sort(()=>Math.random()-.5),'','he');
+ }
+};
+
+function newQuestion(){
+  const sel=document.getElementById('topicSelect').value;
+  const key=sel==='all'?pick(Object.keys(generators)):sel;
+  current=generators[key]();
+  document.getElementById('topicLabel').textContent=current.label;
+  const qEl=document.getElementById('question');
+  qEl.textContent=current.text;
+  qEl.className='question'+(current.he?' he':'');
+  document.getElementById('hint').textContent='';
+  document.getElementById('feedback').textContent='';
+  document.getElementById('nextBtn').style.display='none';
+  const box=document.getElementById('answers'); box.innerHTML='';
+  const opts=current.options.map(o=>String(o));
+  opts.forEach(o=>{
+    const btn=document.createElement('button');
+    btn.className='ans'; btn.textContent=o;
+    btn.onclick=()=>check(btn,o);
+    box.appendChild(btn);
+  });
+}
+function check(btn,val){
+  const correct=String(current.ans)===val || fmt(current.ans)===val;
+  document.querySelectorAll('button.ans').forEach(b=>{
+    b.disabled=true;
+    if(String(current.ans)===b.textContent||fmt(current.ans)===b.textContent) b.classList.add('correct');
+  });
+  if(correct){ good++; streak++;
+    document.getElementById('feedback').textContent=pick(['🎉 כל הכבוד מעיין!','⭐ מצוין!','💪 אלופה!','🌈 נכון מאוד!']);
+  } else { bad++; streak=0; btn.classList.add('wrong');
+    document.getElementById('feedback').textContent='לא נורא, לומדים מטעויות 💛';
+    if(current.hint) document.getElementById('hint').textContent='💡 '+current.hint;
+  }
+  document.getElementById('good').textContent=good;
+  document.getElementById('bad').textContent=bad;
+  document.getElementById('streak').textContent=streak;
+  document.getElementById('stars').textContent='⭐'.repeat(Math.min(10,Math.floor(good/3)));
+  document.getElementById('nextBtn').style.display='inline-block';
+}
+newQuestion();
+</script>
+</body>
+</html>
