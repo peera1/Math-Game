@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>הכנה למבחן מחצית במתמטיקה – כיתה ו׳</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(160deg,#eef4ff,#fff7e8);color:#17315e;min-height:100vh}
+.wrap{max-width:820px;margin:0 auto;padding:18px 14px 40px}
+h1{text-align:center;font-size:clamp(26px,6vw,40px);margin:14px 0 4px}
+.sub{text-align:center;color:#4a648f;margin:0 0 18px;font-size:17px}
+.card{background:#fff;border-radius:20px;padding:20px;box-shadow:0 8px 28px rgba(23,49,94,.14)}
+.topics{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px}
+button{font-family:inherit;cursor:pointer}
+.topic{border:2px solid #b9cdf2;background:#f4f8ff;color:#17315e;border-radius:999px;padding:8px 14px;font-size:15px;font-weight:bold}
+.topic.active{background:#2f6fed;color:#fff;border-color:#2f6fed}
+.stats{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:bold;margin-bottom:14px;color:#33507f}
+.q{font-size:clamp(21px,5vw,30px);line-height:1.55;text-align:center;margin:18px 0 22px;white-space:pre-line}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{border:2px solid #cfdcf5;background:#fbfdff;border-radius:16px;padding:16px 10px;font-size:clamp(18px,4.5vw,24px);font-weight:bold;color:#17315e;direction:ltr}
+.opt:hover{border-color:#2f6fed}.opt.right{background:#dff6e3;border-color:#2e9e52}.opt.wrong{background:#ffe1e1;border-color:#d64545}.opt:disabled{cursor:default;opacity:.95}
+.feedback{min-height:64px;text-align:center;font-size:19px;line-height:1.5;margin:16px 0 6px;white-space:pre-line}
+.next{display:block;margin:8px auto 0;background:#2f6fed;color:#fff;border:0;border-radius:999px;padding:13px 34px;font-size:19px;font-weight:bold}
+.next:disabled{background:#a9bede}
+.note{text-align:center;color:#5a7199;margin-top:16px;line-height:1.6}
+@media(max-width:560px){.opts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🎓 הכנה למבחן מחצית במתמטיקה</h1>
+<p class="sub">כיתה ו׳ · כל הנושאים של יעל · תרגול עם הסבר אחרי כל שאלה</p>
+<div class="card">
+<div class="topics" id="topics"></div>
+<div class="stats"><span id="score">ניקוד: 0</span><span id="streak">רצף: 0 🔥</span><span id="count">שאלה 1</span></div>
+<div class="q" id="q"></div>
+<div class="opts" id="opts"></div>
+<div class="feedback" id="fb"></div>
+<button class="next" id="next" disabled>שאלה הבאה ←</button>
+</div>
+<p class="note">טיפ למבחן: קוראים את השאלה לאט, מסמנים מה מבקשים, ורק אז מחשבים. בהצלחה! 💪</p>
+</div>
+
+<script id="logic">
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}
+function frac(n,d){let g=gcd(n,d);n/=g;d/=g;if(d===1)return ""+n;if(n>d){let w=Math.floor(n/d);let r=n%d;return r? w+" "+r+"/"+d : ""+w}return n+"/"+d}
+function dec(x){return (Math.round(x*100)/100).toString()}
+function optsNum(ans,cands,fmt){
+  fmt=fmt||(x=>""+x);
+  let set=[ans];
+  for(let c of shuffle(cands)){if(set.length>=4)break;if(isFinite(c)&&c>=0&&!set.some(v=>Math.abs(v-c)<1e-9))set.push(c)}
+  let k=1;while(set.length<4){let c=ans+k;if(!set.some(v=>Math.abs(v-c)<1e-9))set.push(c);k++}
+  return shuffle(set.map(fmt));
+}
+function optsStr(ans,cands){
+  let set=[ans];for(let c of shuffle(cands)){if(set.length>=4)break;if(!set.includes(c))set.push(c)}
+  return shuffle(set);
+}
+const TOPICS=[
+{id:"solids",name:"גופים ופריסות",gen(){
+  const items=[
+   {q:"לגוף יש 6 פאות ריבועיות שוות, 12 מקצועות ו־8 קודקודים. איזה גוף זה?",a:"קובייה",o:["תיבה","פירמידה מרובעת","גליל"],e:"קובייה: 6 פאות ריבועיות שוות, 12 מקצועות, 8 קודקודים."},
+   {q:"לגוף יש שני בסיסים עגולים חופפים ומעטפת מעוקלת, בלי קודקודים. איזה גוף זה?",a:"גליל",o:["חרוט","כדור","מנסרה משולשת"],e:"גליל: שני בסיסים עגולים ומעטפת מעוקלת."},
+   {q:"לגוף יש בסיס עגול אחד וקודקוד אחד. איזה גוף זה?",a:"חרוט",o:["גליל","כדור","פירמידה משולשת"],e:"חרוט: בסיס עגול וקודקוד אחד."},
+   {q:"בפריסה של קובייה, כמה ריבועים יש?",a:"6",o:["4","5","8"],e:"לקובייה 6 פאות, לכן בפריסה יש 6 ריבועים."},
+   {q:"למנסרה משולשת יש שני בסיסים משולשים. כמה פאות יש לה בסך הכול?",a:"5",o:["4","6","9"],e:"2 בסיסים משולשים + 3 פאות מלבניות = 5 פאות."},
+   {q:"לפירמידה מרובעת יש בסיס מרובע. כמה קודקודים יש לה בסך הכול?",a:"5",o:["4","6","8"],e:"4 קודקודי בסיס + קודקוד אחד למעלה = 5."},
+   {q:"איזה גוף מתקבל מפריסה של שני עיגולים ומלבן?",a:"גליל",o:["חרוט","כדור","קובייה"],e:"שני העיגולים הם בסיסי הגליל, והמלבן הוא המעטפת."},
+   {q:"לתיבה יש כמה מקצועות?",a:"12",o:["6","8","10"],e:"לתיבה 6 פאות, 12 מקצועות ו־8 קודקודים."}
+  ];
+  let it=pick(items);return{q:it.q,answer:it.a,options:optsStr(it.a,it.o),explain:it.e};
+}},
+{id:"rect",name:"שטח והיקף",gen(){
+  if(Math.random()<0.5){let a=ri(4,18),b=ri(3,15);if(a===b)b++;
+    if(Math.random()<0.5){let ans=a*b;return{q:"מלבן שאורכו "+a+" ס״מ ורוחבו "+b+" ס״מ.\nמה שטחו?",answer:ans+" סמ״ר",options:optsNum(ans,[2*(a+b),a+b,ans+a],x=>x+" סמ״ר"),explain:"שטח מלבן = אורך × רוחב = "+a+" × "+b+" = "+ans+" סמ״ר."}}
+    let ans=2*(a+b);return{q:"מלבן שאורכו "+a+" ס״מ ורוחבו "+b+" ס״מ.\nמה היקפו?",answer:ans+" ס״מ",options:optsNum(ans,[a*b,a+b,2*a+b],x=>x+" ס״מ"),explain:"היקף מלבן = 2 × (אורך + רוחב) = 2 × ("+a+" + "+b+") = "+ans+" ס״מ."};
+  }
+  let a=ri(4,20);
+  if(Math.random()<0.5){let ans=a*a;return{q:"ריבוע שצלעו "+a+" ס״מ.\nמה שטחו?",answer:ans+" סמ״ר",options:optsNum(ans,[4*a,2*a,ans+a],x=>x+" סמ״ר"),explain:"שטח ריבוע = צלע × צלע = "+a+" × "+a+" = "+ans+" סמ״ר."}}
+  let ans=4*a;return{q:"ריבוע שצלעו "+a+" ס״מ.\nמה היקפו?",answer:ans+" ס״מ",options:optsNum(ans,[a*a,2*a,3*a],x=>x+" ס״מ"),explain:"היקף ריבוע = 4 × צלע = 4 × "+a+" = "+ans+" ס״מ."};
+}},
+{id:"composite",name:"צורות מורכבות",gen(){
+  let w=ri(8,16),h=ri(7,14),cw=ri(2,w-3),ch=ri(2,h-3);
+  if(Math.random()<0.6){let ans=w*h-cw*ch;
+    return{q:"צורת L נוצרה ממלבן של "+w+"×"+h+" ס״מ, שממנו חתכו בפינה מלבן של "+cw+"×"+ch+" ס״מ.\nמה שטח צורת ה־L?",answer:ans+" סמ״ר",options:optsNum(ans,[w*h,w*h+cw*ch,ans+cw],x=>x+" סמ״ר"),explain:"שטח המלבן הגדול פחות החלק החתוך: "+w+"×"+h+" − "+cw+"×"+ch+" = "+(w*h)+" − "+(cw*ch)+" = "+ans+" סמ״ר."};
+  }
+  let ans=2*(w+h);
+  return{q:"צורת L נוצרה ממלבן של "+w+"×"+h+" ס״מ, שממנו חתכו מלבן בפינה (לא בפינת הצורה החיצונית המלאה, אלא חתך פינתי רגיל).\nמה היקף צורת ה־L?",answer:ans+" ס״מ",options:optsNum(ans,[w*h,w+h,ans+2*cw],x=>x+" ס״מ"),explain:"בחתך פינתי, הצלעות הפנימיות מחליפות בדיוק את החלקים שנחתכו מההיקף, לכן ההיקף נשאר כמו היקף המלבן המקורי: 2×("+w+"+"+h+") = "+ans+" ס״מ."};
+}},
+{id:"triangle",name:"שטח משולש",gen(){
+  let base=ri(4,20),h=ri(3,16);let ans=base*h/2;
+  return{q:"משולש שבסיסו "+base+" ס״מ וגובהו לבסיס זה "+h+" ס״מ.\nמה שטחו?",answer:dec(ans)+" סמ״ר",options:optsNum(ans,[base*h,base+h,(base+h)/2],x=>dec(x)+" סמ״ר"),explain:"שטח משולש = בסיס × גובה ÷ 2 = "+base+" × "+h+" ÷ 2 = "+dec(ans)+" סמ״ר."};
+}},
+{id:"order",name:"סדר פעולות",gen(){
+  let t=ri(1,4),a,b,c,ans,q,e;
+  if(t===1){a=ri(3,15);b=ri(2,9);c=ri(2,9);ans=a+b*c;q=a+" + "+b+" × "+c+" = ?";e="קודם כפל: "+b+"×"+c+"="+(b*c)+", ואז "+a+"+"+(b*c)+" = "+ans+"."}
+  else if(t===2){a=ri(3,9);b=ri(2,9);c=ri(2,12);ans=(a+b)*c;q="("+a+" + "+b+") × "+c+" = ?";e="קודם סוגריים: "+a+"+"+b+"="+(a+b)+", ואז "+(a+b)+"×"+c+" = "+ans+"."}
+  else if(t===3){b=ri(2,9);c=ri(2,9);a=b*c+ri(5,40);ans=a-b*c;q=a+" − "+b+" × "+c+" = ?";e="קודם כפל: "+b+"×"+c+"="+(b*c)+", ואז "+a+"−"+(b*c)+" = "+ans+"."}
+  else{c=ri(2,9);b=ri(3,12);a=b*c;d=ri(2,15);ans=a/c+d;q=a+" ÷ "+c+" + "+d+" = ?";e="קודם חילוק: "+a+"÷"+c+"="+b+", ואז "+b+"+"+d+" = "+ans+"."}
+  return{q:q,answer:""+ans,options:optsNum(ans,[ans+10,ans-5,ans+2,ans*2]),explain:e};
+}},
+{id:"wordint",name:"שאלות מילוליות",gen(){
+  let t=ri(1,3);
+  if(t===1){let boxes=ri(4,15),per=ri(6,24),extra=ri(3,30);let ans=boxes*per+extra;
+    return{q:"בכל ארגז יש "+per+" ספרים. יש "+boxes+" ארגזים, ועוד "+extra+" ספרים על המדף.\nכמה ספרים יש בסך הכול?",answer:""+ans,options:optsNum(ans,[boxes*per,boxes+per+extra,ans+per]),explain:boxes+"×"+per+"+"+extra+" = "+(boxes*per)+"+"+extra+" = "+ans+"."};}
+  if(t===2){let per=ri(4,12),kids=ri(5,20),left=ri(1,per-1);let total=per*kids+left;
+    return{q:"מחלקים "+total+" מדבקות שווה בשווה בין "+kids+" ילדים, ונשארות "+left+" מדבקות.\nכמה מדבקות קיבל כל ילד?",answer:""+per,options:optsNum(per,[per+1,per-1,kids]),explain:"("+total+"−"+left+") ÷ "+kids+" = "+(total-left)+" ÷ "+kids+" = "+per+"."};}
+  let price=ri(15,90),qty=ri(3,9),paid=Math.ceil(price*qty/100)*100;if(paid===price*qty)paid+=100;let ans=paid-price*qty;
+  return{q:"מחברת עולה "+price+" ₪. קנו "+qty+" מחברות ושילמו בשטר של "+paid+" ₪.\nכמה עודף קיבלו?",answer:ans+" ₪",options:optsNum(ans,[price*qty,paid-price,ans+10],x=>x+" ₪"),explain:"המחיר הכולל: "+qty+"×"+price+"="+(price*qty)+" ₪. העודף: "+paid+"−"+(price*qty)+" = "+ans+" ₪."};
+}},
+{id:"fractions",name:"חיבור וחיסור שברים",gen(){
+  const dens=[2,3,4,5,6,8,10,12];
+  let d1=pick(dens),d2=pick(dens);if(d1===d2)d2=d1===12?6:d1*2;
+  let n1=ri(1,d1*2-1),n2=ri(1,d2*2-1);if(n1%d1===0)n1--;if(n2%d2===0)n2--;
+  let add=Math.random()<0.55;
+  if(!add && n1/d1<n2/d2){[n1,d1,n2,d2]=[n2,d2,n1,d1]}
+  let num=add? n1*d2+n2*d1 : n1*d2-n2*d1, den=d1*d2;
+  if(num===0){n1++;num=n1*d2-n2*d1}
+  let ans=frac(num,den);
+  let lcm=d1*d2/gcd(d1,d2),m1=lcm/d1,m2=lcm/d2;
+  let wrong=[frac(n1+n2,d1+d2),frac(Math.abs(n1-n2)||1,Math.abs(d1-d2)||1),frac(num+den,den),frac(Math.abs(num-den)||1,den),frac(num+1,den),frac(num+2,den)];
+  return{q:frac(n1,d1)+(add?" + ":" − ")+frac(n2,d2)+" = ?",answer:ans,options:optsStr(ans,wrong),
+    explain:"מכנה משותף "+lcm+": "+frac(n1,d1)+" = "+(n1*m1)+"/"+lcm+", "+frac(n2,d2)+" = "+(n2*m2)+"/"+lcm+". לכן התוצאה "+(add?n1*m1+n2*m2:n1*m1-n2*m2)+"/"+lcm+" = "+ans+"."};
+}},
+{id:"fracpart",name:"שבר כחלק מכמות",gen(){
+  let d=pick([2,3,4,5,6,8,10]),n=ri(1,d-1),unit=ri(3,25),total=d*unit,ans=n*unit;
+  if(Math.random()<0.5){
+    return{q:"מהם "+n+"/"+d+" מתוך "+total+"?",answer:""+ans,options:optsNum(ans,[unit,total-ans,ans+unit]),explain:"מחלקים ל־"+d+" חלקים שווים: "+total+"÷"+d+"="+unit+". לוקחים "+n+" חלקים: "+n+"×"+unit+" = "+ans+"."};
+  }
+  return{q:"בכיתה "+total+" תלמידים. "+n+"/"+d+" מהם בנות.\nכמה בנות בכיתה?",answer:""+ans,options:optsNum(ans,[unit,total-ans,ans+d]),explain:total+"÷"+d+"="+unit+" בכל חלק, ו־"+n+" חלקים הם "+n+"×"+unit+" = "+ans+" בנות."};
+}},
+{id:"decimals",name:"שברים עשרוניים",gen(){
+  let t=ri(1,3);
+  if(t===1){let a=ri(11,99)/10,b=ri(11,99)/100;let ans=Math.round((a+b)*100)/100;
+    return{q:dec(a)+" + "+dec(b)+" = ?",answer:dec(ans),options:optsNum(ans,[ans+0.1,ans-0.1,ans+1],dec),explain:"מיישרים את הנקודה העשרונית ומחברים: "+dec(a)+" + "+dec(b)+" = "+dec(ans)+"."};}
+  if(t===2){let a=ri(30,99)/10,b=ri(11,29)/10;let ans=Math.round((a-b)*100)/100;
+    return{q:dec(a)+" − "+dec(b)+" = ?",answer:dec(ans),options:optsNum(ans,[ans+0.1,ans-0.1,ans+1],dec),explain:"מיישרים את הנקודה העשרונית ומחסרים: "+dec(a)+" − "+dec(b)+" = "+dec(ans)+"."};}
+  let whole=ri(1,9),tenth=ri(1,9),hund=ri(1,9);let num=whole+tenth/10+hund/100;
+  if(Math.random()<0.5){
+    return{q:"במספר "+dec(num)+", מה ערך הספרה "+hund+"?",answer:dec(hund/100),options:optsStr(dec(hund/100),[dec(hund/10),""+hund,dec(hund/1000)]),explain:"הספרה "+hund+" נמצאת במקום המאיות, לכן ערכה "+hund+"/100 = "+dec(hund/100)+"."};
+  }
+  return{q:"איזה שבר פשוט שווה ל־"+dec(hund/10)+"?",answer:hund+"/10",options:optsStr(hund+"/10",[hund+"/100","10/"+hund,hund+"/1"]),explain:"ספרה אחת אחרי הנקודה היא עשיריות: "+dec(hund/10)+" = "+hund+"/10."};
+}},
+{id:"average",name:"ממוצע ושאלות שברים",gen(){
+  if(Math.random()<0.25){
+    let avg10=ri(40,95);let vals=[];let sum=0;
+    for(let i=0;i<3;i++){let v=avg10+ri(-15,15);vals.push(v);sum+=v}
+    let last=avg10*4-sum;vals.push(last);vals=shuffle(vals);
+    return{q:"המספרים הם: "+vals.map(v=>dec(v/10)).join(", ")+".\nמה הממוצע?",answer:dec(avg10/10),options:optsNum(avg10/10,[avg10/10+0.1,avg10/10-0.1,avg10/10+1],dec),explain:"מחברים את כל המספרים: הסכום הוא "+dec(avg10*4/10)+". מחלקים ב־4: "+dec(avg10*4/10)+"÷4 = "+dec(avg10/10)+"."};
+  }
+  if(Math.random()<0.6){
+    let n=pick([3,4,5]);let avg=ri(6,18);let vals=[];let sum=0;
+    for(let i=0;i<n-1;i++){let v=avg+ri(-4,4);vals.push(v);sum+=v}
+    let last=avg*n-sum;
+    if(last<1||last>30)return TOPICS.find(x=>x.id==="average").gen();
+    vals.push(last);vals=shuffle(vals);
+    return{q:"הציונים הם: "+vals.join(", ")+".\nמה הממוצע?",answer:""+avg,options:optsNum(avg,[avg+1,avg-1,avg*n]),explain:"סכום הציונים "+(avg*n)+", מחלקים ב־"+n+": "+(avg*n)+"÷"+n+" = "+avg+"."};
+  }
+  let d=pick([4,5,8,10]),n1=ri(1,d-2),n2=ri(1,d-n1-1);let left=d-n1-n2;
+  return{q:"עוגה חולקה כך: דנה אכלה "+n1+"/"+d+", נועה אכלה "+n2+"/"+d+".\nאיזה חלק מהעוגה נשאר?",answer:left+"/"+d,options:optsStr(left+"/"+d,[(n1+n2)+"/"+d,left+"/"+(d*2),(left+1)+"/"+d,(left+2)+"/"+d,"1/"+d]),explain:"השלם הוא "+d+"/"+d+". אכלו "+n1+"/"+d+"+"+n2+"/"+d+"="+(n1+n2)+"/"+d+". נשאר "+d+"/"+d+"−"+(n1+n2)+"/"+d+" = "+left+"/"+d+"."};
+}}
+];
+</script>
+
+<script>
+let currentTopic="all",score=0,streak=0,count=0,current=null,answered=false;
+const topicsEl=document.getElementById("topics");
+function addTopic(id,name){let b=document.createElement("button");b.className="topic"+(id===currentTopic?" active":"");b.textContent=name;b.onclick=()=>{currentTopic=id;document.querySelectorAll(".topic").forEach(x=>x.classList.remove("active"));b.classList.add("active");nextQ()};topicsEl.appendChild(b)}
+addTopic("all","⭐ כל הנושאים");
+TOPICS.forEach(t=>addTopic(t.id,t.name));
+function nextQ(){
+  answered=false;count++;
+  let topic=currentTopic==="all"?TOPICS[Math.floor(Math.random()*TOPICS.length)]:TOPICS.find(t=>t.id===currentTopic);
+  current=topic.gen();
+  document.getElementById("q").textContent=current.q;
+  document.getElementById("fb").textContent="";
+  document.getElementById("count").textContent="שאלה "+count+" · "+topic.name;
+  document.getElementById("next").disabled=true;
+  let opts=document.getElementById("opts");opts.innerHTML="";
+  current.options.forEach(o=>{
+    let b=document.createElement("button");b.className="opt";b.textContent=o;
+    b.onclick=()=>{
+      if(answered)return;answered=true;
+      let right=o===current.answer;
+      if(right){score+=10;streak++;b.classList.add("right")}
+      else{streak=0;b.classList.add("wrong");[...opts.children].forEach(x=>{if(x.textContent===current.answer)x.classList.add("right")})}
+      document.getElementById("score").textContent="ניקוד: "+score;
+      document.getElementById("streak").textContent="רצף: "+streak+" 🔥";
+      document.getElementById("fb").textContent=(right?"✅ נכון! כל הכבוד!\n":"💡 לא בדיוק. התשובה הנכונה: "+current.answer+"\n")+current.explain;
+      [...opts.children].forEach(x=>x.disabled=true);
+      document.getElementById("next").disabled=false;
+    };
+    opts.appendChild(b);
+  });
+}
+document.getElementById("next").onclick=nextQ;
+nextQ();
+</script>
+</body>
+</html>
