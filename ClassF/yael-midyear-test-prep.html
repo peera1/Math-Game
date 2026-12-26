@@ -15,7 +15,7 @@ button{font-family:inherit;cursor:pointer}
 .topic{border:2px solid #b9cdf2;background:#f4f8ff;color:#17315e;border-radius:999px;padding:8px 14px;font-size:15px;font-weight:bold}
 .topic.active{background:#2f6fed;color:#fff;border-color:#2f6fed}
 .stats{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:bold;margin-bottom:14px;color:#33507f}
-.q{font-size:clamp(21px,5vw,30px);line-height:1.55;text-align:center;margin:18px 0 22px;white-space:pre-line}
+.q{font-size:clamp(21px,5vw,30px);line-height:1.55;text-align:center;margin:18px 0 22px;white-space:pre-line}.q.math{direction:ltr;unicode-bidi:isolate}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .opt{border:2px solid #cfdcf5;background:#fbfdff;border-radius:16px;padding:16px 10px;font-size:clamp(18px,4.5vw,24px);font-weight:bold;color:#17315e;direction:ltr}
 .opt:hover{border-color:#2f6fed}.opt.right{background:#dff6e3;border-color:#2e9e52}.opt.wrong{background:#ffe1e1;border-color:#d64545}.opt:disabled{cursor:default;opacity:.95}
@@ -287,7 +287,7 @@ function nextQ(){
   let topic=currentTopic==="all"?TOPICS[Math.floor(Math.random()*TOPICS.length)]:TOPICS.find(t=>t.id===currentTopic);
   currentTopicName=topic.name;
   current=topic.gen();
-  document.getElementById("q").textContent=current.q;
+  let qEl=document.getElementById("q");qEl.textContent=current.q;qEl.classList.toggle("math",!/[\u05D0-\u05EA]/.test(current.q));
   document.getElementById("fb").textContent="";
   document.getElementById("count").textContent="שאלה "+count+" · "+topic.name;
   document.getElementById("next").disabled=true;
