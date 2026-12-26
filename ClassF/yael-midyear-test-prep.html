@@ -6,7 +6,7 @@
 <title>הכנה למבחן מחצית במתמטיקה – כיתה ו׳</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(160deg,#eef4ff,#fff7e8);color:#17315e;min-height:100vh}
-.wrap{max-width:820px;margin:0 auto;padding:18px 14px 40px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 40px}.layout{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}.side{background:#fff;border-radius:20px;padding:16px;box-shadow:0 8px 28px rgba(23,49,94,.14);position:sticky;top:14px;max-height:calc(100vh - 28px);display:flex;flex-direction:column}.side h2{margin:0 0 10px;font-size:21px;text-align:center}.summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.sum{background:#f4f8ff;border-radius:12px;padding:9px;text-align:center;font-weight:bold}.sum span{display:block;font-size:24px}.history{overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-left:2px}.hist{border:1px solid #dbe6f7;border-right:6px solid #999;border-radius:12px;padding:9px;font-size:14px;line-height:1.45;background:#fbfdff}.hist.ok{border-right-color:#2e9e52}.hist.fixed{border-right-color:#f0a202}.hist.bad{border-right-color:#d64545}.hist b{display:block;margin-bottom:3px}.empty{text-align:center;color:#5a7199;padding:18px 6px}
 h1{text-align:center;font-size:clamp(26px,6vw,40px);margin:14px 0 4px}
 .sub{text-align:center;color:#4a648f;margin:0 0 18px;font-size:17px}
 .card{background:#fff;border-radius:20px;padding:20px;box-shadow:0 8px 28px rgba(23,49,94,.14)}
@@ -23,21 +23,21 @@ button{font-family:inherit;cursor:pointer}
 .next{display:block;margin:8px auto 0;background:#2f6fed;color:#fff;border:0;border-radius:999px;padding:13px 34px;font-size:19px;font-weight:bold}
 .next:disabled{background:#a9bede}
 .note{text-align:center;color:#5a7199;margin-top:16px;line-height:1.6}
-@media(max-width:560px){.opts{grid-template-columns:1fr}}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.side{position:static;max-height:none;order:2}.history{max-height:360px}}@media(max-width:560px){.opts{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>🎓 הכנה למבחן מחצית במתמטיקה</h1>
 <p class="sub">כיתה ו׳ · כל הנושאים של יעל · תרגול עם הסבר אחרי כל שאלה</p>
-<div class="card">
+<div class="layout"><aside class="side"><h2>📋 התרגילים שלי בסשן</h2><div class="summary"><div class="sum">סך הכול<span id="doneCount">0</span></div><div class="sum">✅ נכון<span id="rightCount">0</span></div><div class="sum">🔁 תוקן<span id="fixedCount">0</span></div><div class="sum">❌ לא נכון<span id="wrongCount">0</span></div></div><div class="history" id="history"><div class="empty">עדיין לא ענית על תרגילים.<br>התרגילים שתעשי יופיעו כאן.</div></div></aside><div class="card">
 <div class="topics" id="topics"></div>
 <div class="stats"><span id="score">ניקוד: 0</span><span id="streak">רצף: 0 🔥</span><span id="count">שאלה 1</span></div>
 <div class="q" id="q"></div>
 <div class="opts" id="opts"></div>
 <div class="feedback" id="fb"></div>
 <button class="next" id="next" disabled>שאלה הבאה ←</button>
-</div>
+</div></div>
 <p class="note">טיפ למבחן: קוראים את השאלה לאט, מסמנים מה מבקשים, ורק אז מחשבים. בהצלחה! 💪</p>
 </div>
 
@@ -250,14 +250,42 @@ const TOPICS=[
 </script>
 
 <script>
-let currentTopic="all",score=0,streak=0,count=0,current=null,answered=false;
+let currentTopic="all",score=0,streak=0,count=0,current=null,currentTopicName="",answered=false,attempts=0,firstWrong="";
+let session=[];
 const topicsEl=document.getElementById("topics");
 function addTopic(id,name){let b=document.createElement("button");b.className="topic"+(id===currentTopic?" active":"");b.textContent=name;b.onclick=()=>{currentTopic=id;document.querySelectorAll(".topic").forEach(x=>x.classList.remove("active"));b.classList.add("active");nextQ()};topicsEl.appendChild(b)}
 addTopic("all","⭐ כל הנושאים");
 TOPICS.forEach(t=>addTopic(t.id,t.name));
+function renderHistory(){
+  let done=session.length;
+  let right=session.filter(x=>x.status==="ok").length;
+  let fixed=session.filter(x=>x.status==="fixed").length;
+  let wrong=session.filter(x=>x.status==="bad").length;
+  document.getElementById("doneCount").textContent=done;
+  document.getElementById("rightCount").textContent=right;
+  document.getElementById("fixedCount").textContent=fixed;
+  document.getElementById("wrongCount").textContent=wrong;
+  let h=document.getElementById("history");h.innerHTML="";
+  if(!session.length){h.innerHTML='<div class="empty">עדיין לא ענית על תרגילים.<br>התרגילים שתעשי יופיעו כאן.</div>';return}
+  session.slice().reverse().forEach(x=>{
+    let d=document.createElement("div");d.className="hist "+x.status;
+    let icon=x.status==="ok"?"✅ נכון":x.status==="fixed"?"🔁 תוקן בהזדמנות שנייה":"❌ לא נכון";
+    d.innerHTML="<b>תרגיל "+x.num+" · "+icon+"</b><div>"+x.topic+"</div><div>"+x.q.replace(/\n/g," ")+"</div><div>התשובה שלך: "+x.chosen+"</div>"+(x.status!=="ok"?"<div>התשובה הנכונה: "+x.answer+"</div>":"");
+    h.appendChild(d);
+  });
+}
+function finish(status,chosen){
+  answered=true;
+  session.push({num:count,topic:currentTopicName,q:current.q,chosen:chosen,answer:current.answer,status:status});
+  renderHistory();
+  document.getElementById("score").textContent="ניקוד: "+score;
+  document.getElementById("streak").textContent="רצף: "+streak+" 🔥";
+  document.getElementById("next").disabled=false;
+}
 function nextQ(){
-  answered=false;count++;
+  answered=false;attempts=0;firstWrong="";count++;
   let topic=currentTopic==="all"?TOPICS[Math.floor(Math.random()*TOPICS.length)]:TOPICS.find(t=>t.id===currentTopic);
+  currentTopicName=topic.name;
   current=topic.gen();
   document.getElementById("q").textContent=current.q;
   document.getElementById("fb").textContent="";
@@ -267,20 +295,29 @@ function nextQ(){
   current.options.forEach(o=>{
     let b=document.createElement("button");b.className="opt";b.textContent=o;
     b.onclick=()=>{
-      if(answered)return;answered=true;
+      if(answered||b.disabled)return;
+      attempts++;
       let right=o===current.answer;
-      if(right){score+=10;streak++;b.classList.add("right")}
-      else{streak=0;b.classList.add("wrong");[...opts.children].forEach(x=>{if(x.textContent===current.answer)x.classList.add("right")})}
-      document.getElementById("score").textContent="ניקוד: "+score;
-      document.getElementById("streak").textContent="רצף: "+streak+" 🔥";
-      document.getElementById("fb").textContent=(right?"✅ נכון! כל הכבוד!\n":"💡 לא בדיוק. התשובה הנכונה: "+current.answer+"\n")+current.explain;
-      [...opts.children].forEach(x=>x.disabled=true);
-      document.getElementById("next").disabled=false;
+      if(right){
+        b.classList.add("right");
+        [...opts.children].forEach(x=>x.disabled=true);
+        if(attempts===1){score+=10;streak++;document.getElementById("fb").textContent="✅ נכון! כל הכבוד!\n"+current.explain;finish("ok",o)}
+        else{score+=5;streak=0;document.getElementById("fb").textContent="🔁 יפה, תיקנת בהזדמנות השנייה! קיבלת 5 נקודות.\n"+current.explain;finish("fixed",firstWrong+" ← "+o)}
+      }else if(attempts===1){
+        firstWrong=o;b.classList.add("wrong");b.disabled=true;
+        document.getElementById("fb").textContent="💡 לא בדיוק. יש לך הזדמנות נוספת לתקן. קראי שוב את השאלה וחשבי לאט.";
+      }else{
+        streak=0;b.classList.add("wrong");
+        [...opts.children].forEach(x=>{x.disabled=true;if(x.textContent===current.answer)x.classList.add("right")});
+        document.getElementById("fb").textContent="💡 לא בדיוק. התשובה הנכונה: "+current.answer+"\n"+current.explain;
+        finish("bad",firstWrong+" ← "+o);
+      }
     };
     opts.appendChild(b);
   });
 }
 document.getElementById("next").onclick=nextQ;
+renderHistory();
 nextQ();
 </script>
 </body>
