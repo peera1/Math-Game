@@ -9,13 +9,13 @@
 .hero{text-align:center;padding:38px 18px 18px}.hero h1{font-size:clamp(34px,6vw,54px);margin:8px}.hero h1 span{color:#188038}.hero p{color:#5f6368;font-size:18px}
 .panel{max-width:1050px;margin:18px auto;background:#fff;border:1px solid #e1e6ef;border-radius:24px;padding:22px;box-shadow:0 8px 28px rgba(60,64,67,.1)}
 .controls{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}label{font-weight:800}select{width:100%;margin-top:7px;padding:12px;border:1px solid #cfd8e3;border-radius:12px;font:inherit;background:#fff}
-.topics{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}.topic{border:1px solid #cfd8e3;background:#fff;border-radius:999px;padding:10px 15px;font:inherit;font-weight:700;cursor:pointer}.topic.on{background:#188038;color:#fff;border-color:#188038}
-.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.btn{border:0;border-radius:999px;padding:13px 24px;font:inherit;font-weight:800;cursor:pointer}.primary{background:#188038;color:#fff}.secondary{background:#e6f4ea;color:#137333}.check{font-weight:700}
+.topics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 20px}.topic{border:2px solid #d7dee8;background:#fff;color:#3c4043;border-radius:16px;padding:13px 12px;font:inherit;font-weight:800;cursor:pointer;text-align:right;transition:.15s}.topic:before{content:'○ ';color:#9aa0a6}.topic.on{background:#e6f4ea;color:#137333;border-color:#188038;box-shadow:inset 0 0 0 1px #188038}.topic.on:before{content:'✓ ';color:#188038}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}.btn{border:0;border-radius:18px;padding:16px 18px;font:inherit;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 5px 16px rgba(24,128,56,.18)}.primary{background:linear-gradient(135deg,#188038,#137333);color:#fff}.secondary{background:#202124;color:#fff}.btn:active{transform:scale(.98)}.check{grid-column:1/-1;display:flex;align-items:center;gap:9px;background:#f8fafd;border:1px solid #e1e6ef;border-radius:14px;padding:12px 14px;font-weight:800}.check input{width:22px;height:22px;accent-color:#188038}
 .sheet{width:min(210mm,100%);min-height:297mm;margin:24px auto;background:#fff;padding:16mm 15mm;box-shadow:0 8px 30px rgba(60,64,67,.16)}
 .sheet h2{text-align:center;font-size:28px;margin:0}.meta{display:flex;justify-content:space-between;border-bottom:2px solid #188038;padding:14px 0 10px;margin-bottom:14px}.instructions{background:#f1f8f3;border-radius:12px;padding:11px 14px;line-height:1.6}
 .questions{display:grid;grid-template-columns:1fr 1fr;gap:18px 26px;margin-top:20px}.question{break-inside:avoid;font-size:18px;line-height:1.55}.question .num{font-weight:800;color:#137333}.math{direction:ltr;unicode-bidi:isolate;text-align:left;font-size:21px}.lines{height:42px;border-bottom:1px solid #d8dee8;background:repeating-linear-gradient(to bottom,transparent 0 20px,#edf1f6 21px)}
 .answers{page-break-before:always}.answers ol{columns:2;font-size:17px;line-height:2}.foot{text-align:center;color:#80868b;margin-top:24px;font-size:13px}
-@media(max-width:760px){.controls{grid-template-columns:1fr 1fr}.questions{grid-template-columns:1fr}.sheet{padding:22px 18px;min-height:auto}}
+@media(max-width:760px){.controls{grid-template-columns:1fr 1fr}.topics{grid-template-columns:1fr 1fr}.actions{grid-template-columns:1fr}.btn{width:100%}.questions{grid-template-columns:1fr}.sheet{padding:22px 18px;min-height:auto}}
 @media print{body{background:#fff}.top,.hero,.panel{display:none}.sheet{box-shadow:none;margin:0;width:auto;min-height:auto;padding:10mm}@page{size:A4;margin:8mm}}
 </style></head><body>
 <header class="top"><a href="./">לומדים בכיף</a><nav><a href="https://peera1.github.io/Hebrew-Learning/">עברית</a><a href="./">חשבון</a><a href="https://peera1.github.io/English-Game/">אנגלית</a></nav></header>
@@ -28,7 +28,7 @@
 <label>סוג דף<select id="kind"><option value="practice">דף תרגול</option><option value="exam">מבחן לדוגמה</option></select></label>
 </div>
 <div><b>נושאים:</b><div class="topics" id="topics"></div></div>
-<div class="actions"><button class="btn primary" id="generate">🎲 צור דף חדש</button><button class="btn secondary" id="print">⬇️ הורדה / הדפסה PDF</button><label class="check"><input type="checkbox" id="answers" checked> לצרף דף תשובות</label></div>
+<div class="actions"><button class="btn primary" id="generate">🎲 יצירת דף חדש</button><button class="btn secondary" id="print">⬇️ שמירה כ־PDF / הדפסה</button><label class="check"><input type="checkbox" id="answers" checked> לצרף דף תשובות</label></div>
 </section>
 <main class="sheet" id="sheet"></main>
 <script id="logic">
