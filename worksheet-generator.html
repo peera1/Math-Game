@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מחולל דפי חזרה במתמטיקה | לומדת חשבון עדי פאר</title>
+<meta name="description" content="מחולל דפי חזרה במתמטיקה לכיתות א׳ עד ו׳: בוחרים כיתה, נושאים ורמה, יוצרים דף תרגול חדש בכל פעם ומדפיסים או שומרים כ-PDF עם דף תשובות.">
+<meta name="keywords" content="מחולל דפי חזרה במתמטיקה, דפי עבודה בחשבון, דף תרגול להדפסה, הכנה למבחן חשבון">
+<link rel="canonical" href="https://peera1.github.io/Math-Game/worksheet-generator.html">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Hebrew",sans-serif;background:#f8fafd;color:#202124}
+.top{background:#fff;border-bottom:1px solid #e3e8f0;padding:14px 20px;display:flex;gap:16px;align-items:center}.top a{font-weight:800;color:#137333;text-decoration:none}.top nav{margin-right:auto;display:flex;gap:14px}.top nav a{color:#5f6368}
+.hero{text-align:center;padding:38px 18px 18px}.hero h1{font-size:clamp(34px,6vw,54px);margin:8px}.hero h1 span{color:#188038}.hero p{color:#5f6368;font-size:18px}
+.panel{max-width:1050px;margin:18px auto;background:#fff;border:1px solid #e1e6ef;border-radius:24px;padding:22px;box-shadow:0 8px 28px rgba(60,64,67,.1)}
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}label{font-weight:800}select{width:100%;margin-top:7px;padding:12px;border:1px solid #cfd8e3;border-radius:12px;font:inherit;background:#fff}
+.topics{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}.topic{border:1px solid #cfd8e3;background:#fff;border-radius:999px;padding:10px 15px;font:inherit;font-weight:700;cursor:pointer}.topic.on{background:#188038;color:#fff;border-color:#188038}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.btn{border:0;border-radius:999px;padding:13px 24px;font:inherit;font-weight:800;cursor:pointer}.primary{background:#188038;color:#fff}.secondary{background:#e6f4ea;color:#137333}.check{font-weight:700}
+.sheet{width:min(210mm,100%);min-height:297mm;margin:24px auto;background:#fff;padding:16mm 15mm;box-shadow:0 8px 30px rgba(60,64,67,.16)}
+.sheet h2{text-align:center;font-size:28px;margin:0}.meta{display:flex;justify-content:space-between;border-bottom:2px solid #188038;padding:14px 0 10px;margin-bottom:14px}.instructions{background:#f1f8f3;border-radius:12px;padding:11px 14px;line-height:1.6}
+.questions{display:grid;grid-template-columns:1fr 1fr;gap:18px 26px;margin-top:20px}.question{break-inside:avoid;font-size:18px;line-height:1.55}.question .num{font-weight:800;color:#137333}.math{direction:ltr;unicode-bidi:isolate;text-align:left;font-size:21px}.lines{height:42px;border-bottom:1px solid #d8dee8;background:repeating-linear-gradient(to bottom,transparent 0 20px,#edf1f6 21px)}
+.answers{page-break-before:always}.answers ol{columns:2;font-size:17px;line-height:2}.foot{text-align:center;color:#80868b;margin-top:24px;font-size:13px}
+@media(max-width:760px){.controls{grid-template-columns:1fr 1fr}.questions{grid-template-columns:1fr}.sheet{padding:22px 18px;min-height:auto}}
+@media print{body{background:#fff}.top,.hero,.panel{display:none}.sheet{box-shadow:none;margin:0;width:auto;min-height:auto;padding:10mm}@page{size:A4;margin:8mm}}
+</style></head><body>
+<header class="top"><a href="./">לומדים בכיף</a><nav><a href="https://peera1.github.io/Hebrew-Learning/">עברית</a><a href="./">חשבון</a><a href="https://peera1.github.io/English-Game/">אנגלית</a></nav></header>
+<section class="hero"><div style="font-size:54px">🖨️</div><h1>מחולל דפי חזרה <span>במתמטיקה</span></h1><p>בוחרים כיתה ונושאים, יוצרים דף חדש בכל פעם, ומדפיסים או שומרים כ־PDF.</p></section>
+<section class="panel">
+<div class="controls">
+<label>כיתה<select id="grade"><option value="1">כיתה א׳</option><option value="2">כיתה ב׳</option><option value="3">כיתה ג׳</option><option value="4">כיתה ד׳</option><option value="5">כיתה ה׳</option><option value="6" selected>כיתה ו׳</option></select></label>
+<label>רמה<select id="level"><option value="1">קל</option><option value="2" selected>בינוני</option><option value="3">קשה</option></select></label>
+<label>מספר תרגילים<select id="count"><option>10</option><option selected>20</option><option>30</option></select></label>
+<label>סוג דף<select id="kind"><option value="practice">דף תרגול</option><option value="exam">מבחן לדוגמה</option></select></label>
+</div>
+<div><b>נושאים:</b><div class="topics" id="topics"></div></div>
+<div class="actions"><button class="btn primary" id="generate">🎲 צור דף חדש</button><button class="btn secondary" id="print">⬇️ הורדה / הדפסה PDF</button><label class="check"><input type="checkbox" id="answers" checked> לצרף דף תשובות</label></div>
+</section>
+<main class="sheet" id="sheet"></main>
+<script id="logic">
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}
+function frac(n,d){let g=gcd(n,d);n/=g;d/=g;if(d===1)return ""+n;if(n>d){let w=Math.floor(n/d),r=n%d;return r?w+" "+r+"/"+d:""+w}return n+"/"+d}
+function dec(x){return (Math.round(x*100)/100).toString()}
+function Q(q,a,math){return{q:q,a:""+a,math:!!math}}
+const GEN={
+1:{'חיבור וחיסור':l=>{let max=[10,20,100][l-1],a=ri(2,max),b=ri(1,max);if(Math.random()<.5)return Q(a+" + "+b+" = ?",a+b,1);if(a<b)[a,b]=[b,a];return Q(a+" − "+b+" = ?",a-b,1)},
+'מספר חסר':l=>{let max=[10,20,50][l-1],a=ri(1,max),x=ri(1,max);return Q(a+" + ___ = "+(a+x),x,1)},
+'בעיות מילוליות':l=>{let a=ri(3,10*l),b=ri(2,8*l);return Math.random()<.5?Q("לדנה היו "+a+" מדבקות. היא קיבלה עוד "+b+" מדבקות. כמה מדבקות יש לה עכשיו?",a+b):Q("בקופסה היו "+(a+b)+" עפרונות. נלקחו "+b+" עפרונות. כמה עפרונות נשארו?",a)}},
+2:{'חיבור וחיסור':l=>{let max=[100,500,1000][l-1],a=ri(15,max),b=ri(11,max);if(Math.random()<.5)return Q(a+" + "+b+" = ?",a+b,1);if(a<b)[a,b]=[b,a];return Q(a+" − "+b+" = ?",a-b,1)},
+'כפל וחילוק':l=>{let a=ri(2,5+l*2),b=ri(2,10);return Math.random()<.5?Q(a+" × "+b+" = ?",a*b,1):Q((a*b)+" ÷ "+a+" = ?",b,1)},
+'גאומטריה':l=>{let a=ri(3,15*l),b=ri(2,12*l);return Q("מלבן שאורכו "+a+" ס״מ ורוחבו "+b+" ס״מ. מה היקפו?",2*(a+b)+" ס״מ")},
+'בעיות מילוליות':l=>{let a=ri(3,9),b=ri(4,12),c=ri(2,20);return Q("בכל שקית יש "+b+" סוכריות. יש "+a+" שקיות ועוד "+c+" סוכריות. כמה סוכריות יש בסך הכול?",a*b+c)}},
+3:{'סדר פעולות':l=>{let a=ri(3,20*l),b=ri(2,9),c=ri(2,9);return Math.random()<.5?Q(a+" + "+b+" × "+c+" = ?",a+b*c,1):Q("("+a+" + "+b+") × "+c+" = ?",(a+b)*c,1)},
+'כפל וחילוק':l=>{let a=ri(12,60*l),b=ri(3,9);return Math.random()<.5?Q(a+" × "+b+" = ?",a*b,1):Q((a*b)+" ÷ "+b+" = ?",a,1)},
+'שברים':l=>{let d=pick([4,5,6,8,10]),a=ri(1,d-1),b=ri(1,d-1);if(Math.random()<.5)return Q(a+"/"+d+" + "+b+"/"+d+" = ?",frac(a+b,d),1);if(a<b)[a,b]=[b,a];if(a===b)a++;return Q(a+"/"+d+" − "+b+"/"+d+" = ?",frac(a-b,d),1)},
+'שטח והיקף':l=>{let a=ri(4,18),b=ri(3,15);return Math.random()<.5?Q("מלבן שאורכו "+a+" ס״מ ורוחבו "+b+" ס״מ. מה שטחו?",a*b+" סמ״ר"):Q("ריבוע שצלעו "+a+" ס״מ. מה היקפו?",4*a+" ס״מ")},
+'בעיות מילוליות':l=>{let a=ri(4,15),b=ri(6,24),c=ri(5,50);return Q("בכל ארגז "+b+" ספרים. יש "+a+" ארגזים ועוד "+c+" ספרים. כמה ספרים יש בסך הכול?",a*b+c)}},
+4:{'פעולות במספרים גדולים':l=>{let a=ri(120,900*l),b=ri(35,700*l);return Math.random()<.5?Q(a.toLocaleString()+" + "+b.toLocaleString()+" = ?",(a+b).toLocaleString(),1):Q((a+b).toLocaleString()+" − "+b.toLocaleString()+" = ?",a.toLocaleString(),1)},
+'שברים':l=>{let d1=pick([3,4,5,6,8]),d2=pick([3,4,5,6,8]);if(d1===d2)d2++;let a=ri(1,d1*2-1),b=ri(1,d2*2-1);return Q(frac(a,d1)+" + "+frac(b,d2)+" = ?",frac(a*d2+b*d1,d1*d2),1)},
+'מספרים עשרוניים':l=>{let a=ri(11,99)/10,b=ri(11,99)/100;return Q(dec(a)+" + "+dec(b)+" = ?",dec(a+b),1)},
+'גאומטריה':l=>{let a=ri(5,25),b=ri(4,20);return Math.random()<.5?Q("משולש שבסיסו "+a+" ס״מ וגובהו "+b+" ס״מ. מה שטחו?",dec(a*b/2)+" סמ״ר"):Q("מלבן שאורכו "+a+" ס״מ ורוחבו "+b+" ס״מ. מה שטחו?",a*b+" סמ״ר")},
+'בעיות מילוליות':l=>{let p=ri(15,90),n=ri(3,9),paid=Math.ceil(p*n/100)*100+100;return Q("מחברת עולה "+p+" ₪. קנו "+n+" מחברות ושילמו "+paid+" ₪. כמה עודף קיבלו?",(paid-p*n)+" ₪")}},
+5:{'שברים':l=>{let d1=pick([4,5,6,8,10,12]),d2=pick([3,4,5,6,8,10]);let a=ri(1,d1*2-1),b=ri(1,d2*2-1);if(Math.random()<.5)return Q(frac(a,d1)+" + "+frac(b,d2)+" = ?",frac(a*d2+b*d1,d1*d2),1);if(a/d1<b/d2)[a,d1,b,d2]=[b,d2,a,d1];let n=a*d2-b*d1;if(n===0)n=d1;return Q(frac(a,d1)+" − "+frac(b,d2)+" = ?",frac(n,d1*d2),1)},
+'מספרים עשרוניים':l=>{let a=ri(25,99)/10,b=ri(11,49)/10;return Math.random()<.5?Q(dec(a)+" + "+dec(b)+" = ?",dec(a+b),1):Q(dec(a+b)+" − "+dec(b)+" = ?",dec(a),1)},
+'אחוזים':l=>{let p=pick([10,20,25,50,75]),t=pick([40,80,100,120,200]);return Q("כמה הם "+p+"% מתוך "+t+"?",t*p/100)},
+'שטח ונפח':l=>{let a=ri(3,15),b=ri(3,12),c=ri(2,10);return Math.random()<.5?Q("תיבה שמידותיה "+a+"×"+b+"×"+c+" ס״מ. מה נפחה?",a*b*c+" סמ״ק"):Q("מלבן שאורכו "+a+" ס״מ ורוחבו "+b+" ס״מ. מה שטחו?",a*b+" סמ״ר")},
+'ממוצע':l=>{let n=pick([3,4,5]),avg=ri(6,20),vals=[],sum=0;for(let i=0;i<n-1;i++){let v=avg+ri(-4,4);vals.push(v);sum+=v}vals.push(avg*n-sum);return Q("הציונים הם: "+vals.join(", ")+". מה הממוצע?",avg)}},
+6:{'שברים':l=>{let d1=pick([3,4,5,6,8,10,12]),d2=pick([3,4,5,6,8,10,12]);let a=ri(1,d1*2-1),b=ri(1,d2*2-1);if(Math.random()<.5)return Q(frac(a,d1)+" + "+frac(b,d2)+" = ?",frac(a*d2+b*d1,d1*d2),1);if(a/d1<b/d2)[a,d1,b,d2]=[b,d2,a,d1];let n=a*d2-b*d1;if(n===0)n=d1;return Q(frac(a,d1)+" − "+frac(b,d2)+" = ?",frac(n,d1*d2),1)},
+'כפל וחילוק שברים':l=>{let a=ri(1,9),b=pick([2,3,4,5,6,8]),c=ri(1,9),d=pick([2,3,4,5,6,8]);return Math.random()<.5?Q(a+"/"+b+" × "+c+"/"+d+" = ?",frac(a*c,b*d),1):Q(a+"/"+b+" ÷ "+c+"/"+d+" = ?",frac(a*d,b*c),1)},
+'מספרים עשרוניים':l=>{let a=ri(11,99)/10,b=ri(11,99)/100;return Math.random()<.5?Q(dec(a)+" + "+dec(b)+" = ?",dec(a+b),1):Q(dec(a+b)+" − "+dec(b)+" = ?",dec(a),1)},
+'אחוזים':l=>{let t=pick([40,50,60,80,100,120,200,240]),p=pick([10,20,25,30,40,50,75]);if(Math.random()<.5)return Q("כמה הם "+p+"% מתוך "+t+"?",dec(t*p/100));let price=t,disc=price*p/100;return Q("מוצר עולה "+price+" ₪ ויש עליו הנחה של "+p+"%. כמה משלמים אחרי ההנחה?",dec(price-disc)+" ₪")},
+'גאומטריה וגופים':l=>{let a=ri(4,20),b=ri(3,16),c=ri(2,10);let t=ri(1,3);if(t===1)return Q("משולש שבסיסו "+a+" ס״מ וגובהו "+b+" ס״מ. מה שטחו?",dec(a*b/2)+" סמ״ר");if(t===2)return Q("תיבה שמידותיה "+a+"×"+b+"×"+c+" ס״מ. מה נפחה?",a*b*c+" סמ״ק");return Q("לתיבה יש כמה פאות, מקצועות וקודקודים?","6 פאות, 12 מקצועות, 8 קודקודים")},
+'ממוצע ובעיות מילוליות':l=>{if(Math.random()<.5){let n=pick([3,4,5]),avg=ri(6,20),vals=[],sum=0;for(let i=0;i<n-1;i++){let v=avg+ri(-4,4);vals.push(v);sum+=v}vals.push(avg*n-sum);return Q("המספרים הם: "+vals.join(", ")+". מה הממוצע?",avg)}let total=pick([1000,1500,2000]),d=pick([4,5]),n=ri(1,d-1);return Q("הכינו "+total.toLocaleString()+" סמ״ק מיץ. שתו "+n+"/"+d+" מהמיץ. כמה סמ״ק שתו?",(total*n/d).toLocaleString()+" סמ״ק")}}
+};
+</script>
+<script>
+const gradeEl=document.getElementById('grade'),topicsEl=document.getElementById('topics');let selected=new Set();
+function renderTopics(){topicsEl.innerHTML='';selected=new Set(Object.keys(GEN[gradeEl.value]));Object.keys(GEN[gradeEl.value]).forEach(name=>{let b=document.createElement('button');b.className='topic on';b.textContent=name;b.onclick=()=>{if(selected.has(name)&&selected.size===1)return;selected.has(name)?selected.delete(name):selected.add(name);b.classList.toggle('on',selected.has(name))};topicsEl.appendChild(b)})}
+function generate(){
+ let grade=gradeEl.value,level=+document.getElementById('level').value,count=+document.getElementById('count').value,kind=document.getElementById('kind').value;
+ let names=[...selected],items=[],seen=new Set(),guard=0;
+ while(items.length<count&&guard++<5000){let name=names[items.length%names.length];let item=GEN[grade][name](level);item.topic=name;if(seen.has(item.q))continue;seen.add(item.q);items.push(item)}
+ let gradeName=gradeEl.options[gradeEl.selectedIndex].text;
+ let title=(kind==='exam'?'מבחן לדוגמה במתמטיקה':'דף חזרה במתמטיקה')+' · '+gradeName;
+ let qs=items.map((x,i)=>'<div class="question"><span class="num">'+(i+1)+'.</span> <span class="'+(x.math?'math':'')+'">'+x.q+'</span><div class="lines"></div></div>').join('');
+ let ans=document.getElementById('answers').checked?'<div class="answers"><h2>דף תשובות</h2><ol>'+items.map(x=>'<li>'+x.a+'</li>').join('')+'</ol></div>':'';
+ document.getElementById('sheet').innerHTML='<h2>'+title+'</h2><div class="meta"><span>שם: __________________</span><span>תאריך: __________________</span><span>ציון: ______ / 100</span></div><div class="instructions"><b>הוראות:</b> קראו כל שאלה בעיון, כתבו את דרך הפתרון ובדקו את התשובה. נושאים: '+names.join(', ')+'.</div><div class="questions">'+qs+'</div><div class="foot">לומדת חשבון · דף חזרה שנוצר במיוחד עבורך</div>'+ans;
+}
+gradeEl.onchange=()=>{renderTopics();generate()};
+document.getElementById('generate').onclick=generate;
+document.getElementById('print').onclick=()=>window.print();
+['level','count','kind','answers'].forEach(id=>document.getElementById(id).onchange=generate);
+renderTopics();generate();
+</script></body></html>
