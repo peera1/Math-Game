@@ -24,7 +24,7 @@ button{font-family:inherit;cursor:pointer}
 .next:disabled{background:#a9bede}
 .note{text-align:center;color:#5a7199;margin-top:16px;line-height:1.6}
 @media(max-width:820px){.layout{grid-template-columns:1fr}.side{position:static;max-height:none;order:2}.history{max-height:360px}}@media(max-width:560px){.opts{grid-template-columns:1fr}}
-</style>
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .18em;line-height:1.05;font-size:.92em}.frac .num{border-bottom:2px solid currentColor;padding:0 .28em}.frac .den{padding:0 .28em}.mixed{direction:ltr;unicode-bidi:isolate}</style>
 </head>
 <body>
 <div class="wrap">
@@ -250,6 +250,7 @@ const TOPICS=[
 </script>
 
 <script>
+function fmtFrac(s){return String(s).replace(/(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)/g,(m,w,n,d,n2,d2)=>w?'<span class="mixed">'+w+'<span class="frac"><span class="num">'+n+'</span><span class="den">'+d+'</span></span></span>':'<span class="frac"><span class="num">'+n2+'</span><span class="den">'+d2+'</span></span>')}
 let currentTopic="all",score=0,streak=0,count=0,current=null,currentTopicName="",answered=false,attempts=0,firstWrong="";
 let session=[];
 const topicsEl=document.getElementById("topics");
@@ -270,7 +271,7 @@ function renderHistory(){
   session.slice().reverse().forEach(x=>{
     let d=document.createElement("div");d.className="hist "+x.status;
     let icon=x.status==="ok"?"✅ נכון":x.status==="fixed"?"🔁 תוקן בהזדמנות שנייה":"❌ לא נכון";
-    d.innerHTML="<b>תרגיל "+x.num+" · "+icon+"</b><div>"+x.topic+"</div><div>"+x.q.replace(/\n/g," ")+"</div><div>התשובה שלך: "+x.chosen+"</div>"+(x.status!=="ok"?"<div>התשובה הנכונה: "+x.answer+"</div>":"");
+    d.innerHTML="<b>תרגיל "+x.num+" · "+icon+"</b><div>"+x.topic+"</div><div>"+fmtFrac(x.q.replace(/\n/g," "))+"</div><div>התשובה שלך: "+x.chosen+"</div>"+(x.status!=="ok"?"<div>התשובה הנכונה: "+x.answer+"</div>":"");
     h.appendChild(d);
   });
 }
@@ -287,13 +288,13 @@ function nextQ(){
   let topic=currentTopic==="all"?TOPICS[Math.floor(Math.random()*TOPICS.length)]:TOPICS.find(t=>t.id===currentTopic);
   currentTopicName=topic.name;
   current=topic.gen();
-  let qEl=document.getElementById("q");qEl.textContent=current.q;qEl.classList.toggle("math",!/[\u05D0-\u05EA]/.test(current.q));
+  let qEl=document.getElementById("q");qEl.innerHTML=fmtFrac(current.q);qEl.classList.toggle("math",!/[\u05D0-\u05EA]/.test(current.q));
   document.getElementById("fb").textContent="";
   document.getElementById("count").textContent="שאלה "+count+" · "+topic.name;
   document.getElementById("next").disabled=true;
   let opts=document.getElementById("opts");opts.innerHTML="";
   current.options.forEach(o=>{
-    let b=document.createElement("button");b.className="opt";b.textContent=o;
+    let b=document.createElement("button");b.className="opt";b.innerHTML=fmtFrac(o);b.dataset.value=o;
     b.onclick=()=>{
       if(answered||b.disabled)return;
       attempts++;
@@ -301,15 +302,15 @@ function nextQ(){
       if(right){
         b.classList.add("right");
         [...opts.children].forEach(x=>x.disabled=true);
-        if(attempts===1){score+=10;streak++;document.getElementById("fb").textContent="✅ נכון! כל הכבוד!\n"+current.explain;finish("ok",o)}
-        else{score+=5;streak=0;document.getElementById("fb").textContent="🔁 יפה, תיקנת בהזדמנות השנייה! קיבלת 5 נקודות.\n"+current.explain;finish("fixed",firstWrong+" ← "+o)}
+        if(attempts===1){score+=10;streak++;document.getElementById("fb").innerHTML="✅ נכון! כל הכבוד!<br>"+fmtFrac(current.explain);finish("ok",o)}
+        else{score+=5;streak=0;document.getElementById("fb").innerHTML="🔁 יפה, תיקנת בהזדמנות השנייה! קיבלת 5 נקודות.<br>"+fmtFrac(current.explain);finish("fixed",firstWrong+" ← "+o)}
       }else if(attempts===1){
         firstWrong=o;b.classList.add("wrong");b.disabled=true;
         document.getElementById("fb").textContent="💡 לא בדיוק. יש לך הזדמנות נוספת לתקן. קראי שוב את השאלה וחשבי לאט.";
       }else{
         streak=0;b.classList.add("wrong");
-        [...opts.children].forEach(x=>{x.disabled=true;if(x.textContent===current.answer)x.classList.add("right")});
-        document.getElementById("fb").textContent="💡 לא בדיוק. התשובה הנכונה: "+current.answer+"\n"+current.explain;
+        [...opts.children].forEach(x=>{x.disabled=true;if(x.dataset.value===current.answer)x.classList.add("right")});
+        document.getElementById("fb").innerHTML="💡 לא בדיוק. התשובה הנכונה: "+fmtFrac(current.answer)+"<br>"+fmtFrac(current.explain);
         finish("bad",firstWrong+" ← "+o);
       }
     };
