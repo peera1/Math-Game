@@ -1,0 +1,36 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>בעיות כסף במכולת - כיתה ד׳</title>
+<style>body{font-family:Arial,sans-serif;background:#f8f9fa;margin:0;color:#202124}nav{background:#fff;padding:14px;text-align:center;box-shadow:0 1px 6px #ddd}nav a{margin:0 12px;color:#5f6368;text-decoration:none;font-weight:bold}main{max-width:1050px;margin:auto;padding:24px}h1{text-align:center;font-size:40px}.sub{text-align:center;color:#5f6368}.layout{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}.card,.side{background:#fff;border-radius:22px;padding:24px;box-shadow:0 4px 24px rgba(60,64,67,.12)}.side{position:sticky;top:14px}.hist{border:1px solid #e3e8f0;border-radius:12px;padding:9px;margin:7px 0}.ok{border-right:6px solid #188038}.bad{border-right:6px solid #d93025}.q{font-size:27px;font-weight:bold;text-align:center;margin:24px 0;line-height:1.6}.money{text-align:center;font-size:34px;margin:10px}.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.opt{font-size:26px;padding:20px;border:2px solid #dadce0;background:#fff;border-radius:16px;cursor:pointer}.opt:hover{border-color:#188038}.opt.good{background:#e6f4ea;border-color:#188038}.opt.wrong{background:#fce8e6;border-color:#d93025}.btn{background:#188038;color:#fff;border:0;border-radius:999px;padding:14px 28px;font-size:20px;cursor:pointer;display:block;margin:20px auto}#msg{text-align:center;font-size:22px;font-weight:bold;min-height:32px}@media(max-width:800px){.layout{grid-template-columns:1fr}.side{order:2;position:static}.q{font-size:23px}}</style>
+<nav><a href="https://peera1.github.io/Hebrew-Learning/">עברית</a><a href="../">חשבון</a><a href="https://peera1.github.io/English-Game/">אנגלית</a></nav>
+<main><h1>🛒 בעיות כסף במכולת</h1><p class="sub">שטרות, מטבעות, תשלום ועודף לכיתה ד׳</p>
+<div class="layout"><aside class="side"><h2 style="text-align:center">📋 התרגילים שלי</h2><div id="progress" style="text-align:center;font-weight:bold"></div><div id="history"></div></aside>
+<div class="card"><div id="game"></div><div id="msg"></div></div></div></main>
+<script>
+const items=[["חלב",7,"🥛"],["לחם",9,"🍞"],["ביצים",14,"🥚"],["גבינה",16,"🧀"],["תפוחים",12,"🍎"],["מיץ",8,"🧃"],["עוגיות",11,"🍪"],["שוקולד",6,"🍫"],["אורז",13,"🍚"],["פסטה",10,"🍝"]];
+const names=["נועה","איתי","מאיה","עומר","תמר","יואב","ליאור","הילה"];
+let session=[],cur=null,attempts=0;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){return a.sort(()=>Math.random()-.5)}
+function makeQ(){let type=rnd(1,5),name=pick(names),it=pick(items),it2=pick(items.filter(x=>x!==it));
+ if(type===1){let pay=[20,50,100].find(p=>p>it[1]);return{q:name+' קנה '+it[0]+' ב־'+it[1]+' ₪ ושילם בשטר של '+pay+' ₪. כמה עודף יקבל?',a:pay-it[1],icon:it[2]+' 💵'}}
+ if(type===2){return{q:name+' קנה '+it[0]+' ב־'+it[1]+' ₪ ו'+it2[0]+' ב־'+it2[1]+' ₪. כמה שילם בסך הכול?',a:it[1]+it2[1],icon:it[2]+' '+it2[2]}}
+ if(type===3){let n=rnd(2,6);return{q:'כל '+it[0]+' עולה '+it[1]+' ₪. '+name+' קנה '+n+' כאלה. כמה שילם?',a:it[1]*n,icon:it[2].repeat(Math.min(n,6))}}
+ if(type===4){let coins=[10,5,2,1];let c=[pick(coins),pick(coins),pick(coins),pick(coins)];return{q:'ל'+name+' יש מטבעות: '+c.join(' ₪, ')+' ₪. כמה כסף יש לו בסך הכול?',a:c.reduce((s,x)=>s+x,0),icon:'🪙🪙🪙🪙'}}
+ let total=it[1]+it2[1],pay=[50,100,200].find(p=>p>total);return{q:name+' קנה '+it[0]+' ב־'+it[1]+' ₪ ו'+it2[0]+' ב־'+it2[1]+' ₪, ושילם בשטר של '+pay+' ₪. כמה עודף יקבל?',a:pay-total,icon:it[2]+' '+it2[2]+' 💵'}}
+function start(){session=[];renderHist();next()}
+function next(){attempts=0;if(session.length>=10)return finish();cur=makeQ();
+ document.getElementById('progress').textContent='תרגיל '+(session.length+1)+' מתוך 10 · נכון: '+session.filter(x=>x.ok).length;
+ let opts=new Set([cur.a]);while(opts.size<4){let d=cur.a+pick([-10,-5,-2,-1,1,2,5,10]);if(d>0)opts.add(d)}
+ document.getElementById('game').innerHTML='<div class="money">'+cur.icon+'</div><div class="q">'+cur.q+'</div><div class="opts">'+shuffle([...opts]).map(o=>'<button class="opt" data-v="'+o+'" onclick="choose(this)">'+o+' ₪</button>').join('')+'</div>';
+ document.getElementById('msg').textContent='';}
+function choose(b){attempts++;let ok=+b.dataset.v===cur.a;
+ if(attempts===1){session.push({q:cur.q,a:cur.a,ok});renderHist()}
+ if(ok){b.classList.add('good');document.getElementById('msg').textContent='✅ נכון! התשובה '+cur.a+' ₪';document.querySelectorAll('.opt').forEach(x=>x.disabled=true);setTimeout(next,1100)}
+ else{b.classList.add('wrong');b.disabled=true;document.getElementById('msg').textContent='לא בדיוק, נסו שוב'}}
+function renderHist(){document.getElementById('history').innerHTML=session.map((x,i)=>'<div class="hist '+(x.ok?'ok':'bad')+'">'+(i+1)+'. '+x.q+'<br>תשובה: '+x.a+' ₪ '+(x.ok?'✅':'❌')+'</div>').join('')}
+function finish(){let ok=session.filter(x=>x.ok).length,win=ok>7;
+ document.getElementById('progress').textContent='סיימת: '+ok+' מתוך 10 נכון';
+ document.getElementById('game').innerHTML='<div class="q">'+(win?'🏆 ניצחת!':'💪 לא הפעם')+'</div><p style="text-align:center;font-size:22px">'+(win?'כל הכבוד! פתרת נכון '+ok+' מתוך 10':'פתרת נכון '+ok+' מתוך 10. צריך יותר מ־7 כדי לנצח.')+'</p><button class="btn" onclick="start()">🔁 להתחיל מחדש</button>';
+ document.getElementById('msg').textContent='';}
+start();
+</script></html>
