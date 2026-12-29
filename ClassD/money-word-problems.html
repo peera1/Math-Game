@@ -6,20 +6,21 @@
 <div class="card"><div id="game"></div><div id="msg"></div></div></div></main>
 <script>
 const items=[["חלב",7,"🥛"],["לחם",9,"🍞"],["ביצים",14,"🥚"],["גבינה",16,"🧀"],["תפוחים",12,"🍎"],["מיץ",8,"🧃"],["עוגיות",11,"🍪"],["שוקולד",6,"🍫"],["אורז",13,"🍚"],["פסטה",10,"🍝"]];
-const names=["נועה","איתי","מאיה","עומר","תמר","יואב","ליאור","הילה"];
+const names=[["נועה","קנתה","שילמה","תקבל","לה","רוצה"],["איתי","קנה","שילם","יקבל","לו","רוצה"],["מאיה","קנתה","שילמה","תקבל","לה","רוצה"],["עומר","קנה","שילם","יקבל","לו","רוצה"],["תמר","קנתה","שילמה","תקבל","לה","רוצה"],["יואב","קנה","שילם","יקבל","לו","רוצה"],["הילה","קנתה","שילמה","תקבל","לה","רוצה"],["משה","קנה","שילם","יקבל","לו","רוצה"]];
+const MONEY={"20": "https://i.ebayimg.com/images/g/OVYAAOSw6mVlz7n~/s-l600.webp", "50": "https://i.ebayimg.com/images/g/wRwAAOSwz~Vl713U/s-l400.jpg", "100": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/100_old_Shekel_bill.jpg/1280px-100_old_Shekel_bill.jpg", "200": "https://boi.org.il/images/banknotes/200_nis/200_Nis0146.png", "10": "https://www.boi.org.il/images/coins/10_nis/10_nis0103.png?height=562", "5": "https://www.boi.org.il/media/mylnz3qu/001_5090.jpg", "2": "https://coinsdb.info/uploads/coins/30/30799_obverse_1631366202.jpg", "1": "https://coinsdb.info/uploads/coins/30/30799_obverse_1631366202.jpg"};function moneyImg(v){return MONEY[v]?'<img src="'+MONEY[v]+'" alt="'+v+' שקל" style="height:90px;max-width:180px;object-fit:contain;border-radius:8px;box-shadow:0 2px 8px #ccc;margin:4px">':v+' ₪'}
 let session=[],cur=null,attempts=0;
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function shuffle(a){return a.sort(()=>Math.random()-.5)}
-function makeQ(){let type=rnd(1,8),name=pick(names),it=pick(items),it2=pick(items.filter(x=>x!==it));
- if(type===1){let pay=[20,50,100].find(p=>p>it[1]);return{q:name+' קנה '+it[0]+' ב־'+it[1]+' ₪ ושילם בשטר של '+pay+' ₪. כמה עודף יקבל?',a:pay-it[1],icon:it[2]+' 💵'}}
- if(type===2){return{q:name+' קנה '+it[0]+' ב־'+it[1]+' ₪ ו'+it2[0]+' ב־'+it2[1]+' ₪. כמה שילם בסך הכול?',a:it[1]+it2[1],icon:it[2]+' '+it2[2]}}
- if(type===3){let n=rnd(2,6);return{q:'כל '+it[0]+' עולה '+it[1]+' ₪. '+name+' קנה '+n+' כאלה. כמה שילם?',a:it[1]*n,icon:it[2].repeat(Math.min(n,6))}}
- if(type===4){let coins=[10,5,2,1];let c=[pick(coins),pick(coins),pick(coins),pick(coins)];return{q:'ל'+name+' יש מטבעות: '+c.join(' ₪, ')+' ₪. כמה כסף יש לו בסך הכול?',a:c.reduce((s,x)=>s+x,0),icon:'🪙🪙🪙🪙'}}
- if(type===6){let have=rnd(20,90),need=have+rnd(3,30);return{q:'ל'+name+' יש '+have+' ₪. הוא רוצה לקנות משחק ב־'+need+' ₪. כמה כסף חסר לו?',a:need-have,icon:'🎮 💵'}}
- if(type===7){let it3=pick(items.filter(x=>x!==it&&x!==it2));return{q:name+' קנה '+it[0]+' ב־'+it[1]+' ₪, '+it2[0]+' ב־'+it2[1]+' ₪ ו'+it3[0]+' ב־'+it3[1]+' ₪. כמה שילם בסך הכול?',a:it[1]+it2[1]+it3[1],icon:it[2]+' '+it2[2]+' '+it3[2]}}
- if(type===8){let bills=[20,50,100],b1=pick(bills),b2=pick(bills);return{q:'ל'+name+' יש שטר של '+b1+' ₪ ושטר של '+b2+' ₪. כמה כסף יש לו?',a:b1+b2,icon:'💵💵'}}
- let total=it[1]+it2[1],pay=[50,100,200].find(p=>p>total);return{q:name+' קנה '+it[0]+' ב־'+it[1]+' ₪ ו'+it2[0]+' ב־'+it2[1]+' ₪, ושילם בשטר של '+pay+' ₪. כמה עודף יקבל?',a:pay-total,icon:it[2]+' '+it2[2]+' 💵'}}
+function makeQ(){let type=rnd(1,8),P=pick(names),name=P[0],bought=P[1],paid=P[2],willGet=P[3],toHim=P[4],it=pick(items),it2=pick(items.filter(x=>x!==it));
+ if(type===1){let pay=[20,50,100].find(p=>p>it[1]);return{q:name+' '+bought+' '+it[0]+' ב־'+it[1]+' ₪ ו'+paid+' בשטר של '+pay+' ₪. כמה עודף '+willGet+'?',a:pay-it[1],icon:it[2]+moneyImg(pay)}}
+ if(type===2){return{q:name+' '+bought+' '+it[0]+' ב־'+it[1]+' ₪ ו'+it2[0]+' ב־'+it2[1]+' ₪. כמה '+paid+' בסך הכול?',a:it[1]+it2[1],icon:it[2]+' '+it2[2]}}
+ if(type===3){let n=rnd(2,6);return{q:'כל '+it[0]+' עולה '+it[1]+' ₪. '+name+' '+bought+' '+n+' כאלה. כמה '+paid+'?',a:it[1]*n,icon:it[2].repeat(Math.min(n,6))}}
+ if(type===4){let coins=[10,5,2,1];let c=[pick(coins),pick(coins),pick(coins),pick(coins)];return{q:'ל'+name+' יש מטבעות: '+c.join(' ₪, ')+' ₪. כמה כסף יש '+toHim+' בסך הכול?',a:c.reduce((s,x)=>s+x,0),icon:c.map(moneyImg).join('')}}
+ if(type===6){let have=rnd(20,90),need=have+rnd(3,30);return{q:'ל'+name+' יש '+have+' ₪. '+name+' רוצה לקנות משחק ב־'+need+' ₪. כמה כסף חסר '+toHim+'?',a:need-have,icon:'🎮'}}
+ if(type===7){let it3=pick(items.filter(x=>x!==it&&x!==it2));return{q:name+' '+bought+' '+it[0]+' ב־'+it[1]+' ₪, '+it2[0]+' ב־'+it2[1]+' ₪ ו'+it3[0]+' ב־'+it3[1]+' ₪. כמה '+paid+' בסך הכול?',a:it[1]+it2[1]+it3[1],icon:it[2]+' '+it2[2]+' '+it3[2]}}
+ if(type===8){let bills=[20,50,100],b1=pick(bills),b2=pick(bills);return{q:'ל'+name+' יש שטר של '+b1+' ₪ ושטר של '+b2+' ₪. כמה כסף יש '+toHim+'?',a:b1+b2,icon:moneyImg(b1)+moneyImg(b2)}}
+ let total=it[1]+it2[1],pay=[50,100,200].find(p=>p>total);return{q:name+' '+bought+' '+it[0]+' ב־'+it[1]+' ₪ ו'+it2[0]+' ב־'+it2[1]+' ₪, ו'+paid+' בשטר של '+pay+' ₪. כמה עודף '+willGet+'?',a:pay-total,icon:it[2]+' '+it2[2]+moneyImg(pay)}}
 function start(){session=[];renderHist();next()}
 function next(){attempts=0;if(session.length>=10)return finish();cur=makeQ();
  document.getElementById('progress').textContent='תרגיל '+(session.length+1)+' מתוך 10 · נכון: '+session.filter(x=>x.ok).length;
