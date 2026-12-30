@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>לומדה בהתאמה אישית - עדי פאר</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f5f8ff;color:#24334a}.wrap{max-width:820px;margin:auto;padding:20px 14px 50px}.card{background:#fff;border-radius:22px;padding:22px;box-shadow:0 10px 30px #25416b18;margin:16px 0}h1{text-align:center}.tabs{display:flex;gap:10px}.tabs button{flex:1;padding:14px;border-radius:14px;border:2px solid #dbe4f3;background:#fff;font-size:18px;font-weight:800;cursor:pointer}.tabs button.on{background:#5667ed;color:#fff}.task{display:flex;gap:10px;align-items:center;padding:12px;border:2px solid #e4eaf3;border-radius:14px;margin:8px 0;cursor:pointer}.task.on{border-color:#5667ed;background:#eef0ff}.task input{width:22px;height:22px}.big{width:100%;padding:16px;border:0;border-radius:16px;background:#15945d;color:#fff;font-size:20px;font-weight:800;cursor:pointer;margin-top:14px}.code{font-size:42px;font-weight:900;text-align:center;letter-spacing:4px;color:#3545c2}input[type=text]{width:100%;padding:14px;font-size:22px;text-align:center;border:2px solid #dbe4f3;border-radius:14px}.opt{display:block;width:100%;padding:16px;margin:10px 0;border:2px solid #dbe4f3;border-radius:14px;background:#fff;font-size:20px;cursor:pointer}.opt img{width:100%;height:170px;object-fit:cover;border-radius:10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.done{color:#087343;font-weight:900}.q{font-size:30px;text-align:center;font-weight:800;margin:18px 0}.small{color:#66758a}</style></head>
+<body><div class="wrap"><h1>🎯 לומדה בהתאמה אישית</h1>
+<div class="tabs"><button id="tabParent" class="on" onclick="show('parent')">👨‍👩‍👧 הורה</button><button id="tabChild" onclick="show('child')">🧒 תלמיד</button></div>
+
+<div id="parent" class="card"><h2>בחירת משימות להיום</h2><p class="small">בחרו משימות מעברית, חשבון ואנגלית. ייווצר קוד כניסה חד־ערכי לילד.</p><div id="catalog"></div>
+<button class="big" onclick="createCode()">יצירת קוד כניסה</button><div id="created"></div>
+<h2>מעקב אחרי משימה</h2><input type="text" id="watchCode" placeholder="הכניסו קוד למעקב"><button class="big" onclick="watch()">צפייה בדוח</button><div id="report"></div></div>
+
+<div id="child" class="card" hidden><h2>כניסת תלמיד</h2><input type="text" id="childCode" placeholder="הכניסו את הקוד שקיבלתם"><button class="big" onclick="enter()">כניסה למשימות שלי</button><div id="play"></div></div>
+</div>
+<script>
+const DB="https://adi-learning-2edf4-default-rtdb.firebaseio.com";
+const CATALOG=[
+{id:'he-read',subject:'עברית',title:'קוראים מילה',desc:'קריאת מילים מנוקדות'},
+{id:'he-sentence',subject:'עברית',title:'משפטים קצרים',desc:'בחירת תמונה למשפט'},
+{id:'he-spell',subject:'עברית',title:'שגיאות כתיב',desc:'בחירת הכתיב הנכון'},
+{id:'math-add',subject:'חשבון',title:'חיבור וחיסור',desc:'תרגילי חיבור וחיסור עד 100'},
+{id:'math-money',subject:'חשבון',title:'בעיות כסף במכולת',desc:'תשלום ועודף'},
+{id:'math-coins',subject:'חשבון',title:'כמה כסף יש לי',desc:'ספירת מטבעות ושטרות'},
+{id:'en-vocab',subject:'אנגלית',title:'אוצר מילים',desc:'מילה באנגלית ותרגום'},
+{id:'en-letter',subject:'אנגלית',title:'אות חסרה',desc:'השלמת אות במילה'}];
+let selected=new Set(),currentCode=null,currentData=null,curTask=null,curQ=0,curCorrect=0,curWrong=[];
+function show(t){parent.hidden=t!=='parent';child.hidden=t!=='child';tabParent.classList.toggle('on',t==='parent');tabChild.classList.toggle('on',t==='child')}
+catalog.innerHTML=CATALOG.map(c=>`<label class="task" id="t-${c.id}"><input type="checkbox" onchange="toggle('${c.id}',this.checked)"><span><b>${c.subject}: ${c.title}</b><br><span class="small">${c.desc} · 10 שאלות</span></span></label>`).join('');
+function toggle(id,on){on?selected.add(id):selected.delete(id);document.getElementById('t-'+id).classList.toggle('on',on)}
+async function db(path,method='GET',body){let r=await fetch(DB+'/'+path+'.json',{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(!r.ok)throw new Error(r.status);return r.json()}
+function genCode(){let c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='';for(let i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+async function createCode(){if(!selected.size){alert('בחרו לפחות משימה אחת');return}let code=genCode();let tasks=[...selected].map(id=>({id,status:'pending',correct:0,total:10,wrong:[]}));await db('sessions/'+code,'PUT',{created:Date.now(),tasks});created.innerHTML=`<p>קוד הכניסה לילד:</p><div class="code">${code}</div><p class="small">הילד נכנס בלשונית תלמיד ומקליד את הקוד. למעקב, הכניסו את אותו קוד למטה.</p>`;watchCode.value=code;watch()}
+async function watch(){let code=watchCode.value.trim().toUpperCase();if(!code)return;let d=await db('sessions/'+code);if(!d){report.innerHTML='<p>לא נמצא קוד כזה.</p>';return}let done=d.tasks.filter(t=>t.status==='done').length;report.innerHTML=`<h3>התקדמות: ${done} מתוך ${d.tasks.length} משימות הושלמו</h3>`+d.tasks.map(t=>{let c=CATALOG.find(x=>x.id===t.id);return `<div class="task"><span>${t.status==='done'?'✅':'⏳'} <b>${c.subject}: ${c.title}</b>${t.status==='done'?` · ציון ${t.correct}/${t.total}`:' · טרם הושלמה'}${t.wrong&&t.wrong.length?`<br><span class="small">התקשה ב: ${t.wrong.join(' | ')}</span>`:t.status==='done'?'<br><span class="small">ללא טעויות, חזק בנושא זה</span>':''}</span></div>`}).join('')+(done===d.tasks.length?'<p class="done">🎉 כל המשימות הושלמו!</p>':'')}
+async function enter(){let code=childCode.value.trim().toUpperCase();let d=await db('sessions/'+code);if(!d){play.innerHTML='<p>קוד לא נכון, נסו שוב.</p>';return}currentCode=code;currentData=d;renderTasks()}
+function renderTasks(){let done=currentData.tasks.filter(t=>t.status==='done').length;play.innerHTML=`<h3>המשימות שלי (${done}/${currentData.tasks.length})</h3>`+currentData.tasks.map((t,i)=>{let c=CATALOG.find(x=>x.id===t.id);return `<div class="task"><span style="flex:1">${t.status==='done'?'✅':'⬜'} <b>${c.subject}: ${c.title}</b>${t.status==='done'?` · ${t.correct}/${t.total}`:''}</span>${t.status!=='done'?`<button class="big" style="width:auto;margin:0" onclick="startTask(${i})">התחלה</button>`:''}</div>`}).join('')+(done===currentData.tasks.length?'<div class="q">🎉 סיימת את כל המשימות! כל הכבוד!</div>':'')}
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,pick=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>a.sort(()=>Math.random()-.5);
+const WORDS=[['דָּג','🐟'],['בַּיִת','🏠'],['סֵפֶר','📖'],['כֶּלֶב','🐶'],['חָתוּל','🐱'],['פִּיל','🐘'],['שֶׁמֶשׁ','☀️'],['פֶּרַח','🌸'],['מַיִם','💧'],['לֶחֶם','🍞']];
+const SPELL=[['מפתח',['מפתאח','מפתיאח']],['חתול',['כתול','חטול']],['חלון',['חלונ','כלון']],['ספר',['ספרר','צפר']],['בית',['ביט','ביתת']],['מים',['מיים','מאים']],['ילד',['ילט','יאלד']],['אמא',['עמא','אמע']],['אבא',['עבא','אבע']],['שמש',['שמס','שמשש']]];
+const EN=[['dog','כלב'],['cat','חתול'],['apple','תפוח'],['book','ספר'],['sun','שמש'],['fish','דג'],['bird','ציפור'],['house','בית'],['water','מים'],['flower','פרח']];
+function makeQ(id){
+ if(id==='he-read'){let w=pick(WORDS),o=shuffle([w,...shuffle([...WORDS]).filter(x=>x!==w).slice(0,3)]);return{q:'קראו את המילה: '+w[0],opts:o.map(x=>x[1]),a:w[1]}}
+ if(id==='he-sentence'){let w=pick(WORDS),o=shuffle([w,...shuffle([...WORDS]).filter(x=>x!==w).slice(0,3)]);return{q:'איזו תמונה מתאימה למילה '+w[0]+'?',opts:o.map(x=>x[1]),a:w[1]}}
+ if(id==='he-spell'){let w=pick(SPELL);return{q:'איך כותבים נכון?',opts:shuffle([w[0],...w[1]]),a:w[0]}}
+ if(id==='math-add'){let a=rnd(5,60),b=rnd(5,40),plus=Math.random()<.5;if(!plus&&b>a)[a,b]=[b,a];let ans=plus?a+b:a-b;return{q:`${a} ${plus?'+':'−'} ${b} = ?`,opts:shuffle([ans,ans+1,ans-1,ans+10].map(String)),a:String(ans)}}
+ if(id==='math-money'){let price=rnd(4,18),pay=price<=10?10:20,ans=pay-price;return{q:`קניתי ב־${price} ₪ ושילמתי בשטר של ${pay} ₪. כמה עודף?`,opts:shuffle([ans,ans+1,ans+2,Math.max(0,ans-1)].map(x=>x+' ₪')),a:ans+' ₪'}}
+ if(id==='math-coins'){let coins=[pick([1,2,5,10]),pick([1,2,5]),pick([1,2])],ans=coins.reduce((x,y)=>x+y,0);return{q:'כמה כסף יש? '+coins.map(c=>c+' ₪').join(' + '),opts:shuffle([ans,ans+1,ans-1,ans+2].map(x=>x+' ₪')),a:ans+' ₪'}}
+ if(id==='en-vocab'){let w=pick(EN),o=shuffle([w,...shuffle([...EN]).filter(x=>x!==w).slice(0,3)]);return{q:'What is "'+w[0]+'" in Hebrew?',opts:o.map(x=>x[1]),a:w[1]}}
+ let w=pick(EN),i=rnd(0,w[0].length-1),missing=w[0][i];return{q:'Complete: '+w[0].slice(0,i)+'_'+w[0].slice(i+1)+' ('+w[1]+')',opts:shuffle([missing,...shuffle('abcdefghijklmnopqrstuvwxyz'.split('')).filter(c=>c!==missing).slice(0,3)]),a:missing}}
+function startTask(i){curTask=i;curQ=0;curCorrect=0;curWrong=[];nextQ()}
+function nextQ(){if(curQ>=10)return finishTask();let t=currentData.tasks[curTask],c=CATALOG.find(x=>x.id===t.id),q=makeQ(t.id);window._q=q;play.innerHTML=`<h3>${c.subject}: ${c.title} · שאלה ${curQ+1} מתוך 10</h3><div class="q">${q.q}</div><div class="grid">${q.opts.map(o=>`<button class="opt" onclick="answer(this)">${o}</button>`).join('')}</div><div id="fb"></div>`}
+function answer(btn){let q=window._q;if(btn.textContent===q.a){curCorrect++;fb.innerHTML='<p class="done">✅ נכון!</p>'}else{curWrong.push(q.q+' (התשובה: '+q.a+')');fb.innerHTML='<p>❌ התשובה הנכונה: '+q.a+'</p>'}curQ++;setTimeout(nextQ,900)}
+async function finishTask(){let t=currentData.tasks[curTask];t.status='done';t.correct=curCorrect;t.wrong=curWrong;t.finished=Date.now();await db('sessions/'+currentCode,'PUT',currentData);renderTasks()}
+</script></body></html>
