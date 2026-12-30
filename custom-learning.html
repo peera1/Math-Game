@@ -4,11 +4,11 @@
 <body><div class="wrap"><nav style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a href="https://peera1.github.io/Hebrew-Learning/">עברית</a><a href="https://peera1.github.io/Math-Game/">חשבון</a><a href="https://peera1.github.io/English-Game/">אנגלית</a><b>🎯 אימון אישי</b></nav><h1>🎯 לומדה בהתאמה אישית</h1>
 <div class="tabs"><button id="tabParent" class="on" onclick="show('parent')">👨‍👩‍👧 הורה</button><button id="tabChild" onclick="show('child')">🧒 תלמיד</button></div>
 
-<div id="parent" class="card"><h2>בחירת משימות להיום</h2><p class="small">בחרו משימות מעברית, חשבון ואנגלית. ייווצר קוד כניסה חד־ערכי לילד.</p><div id="catalog"></div>
+<div id="parentPanel" class="card"><h2>בחירת משימות להיום</h2><p class="small">בחרו משימות מעברית, חשבון ואנגלית. ייווצר קוד כניסה חד־ערכי לילד.</p><div id="catalog"></div>
 <button class="big" onclick="createCode()">יצירת קוד כניסה</button><div id="created"></div>
 <h2>מעקב אחרי משימה</h2><input type="text" id="watchCode" placeholder="הכניסו קוד למעקב"><button class="big" onclick="watch()">צפייה בדוח</button><div id="report"></div></div>
 
-<div id="child" class="card" hidden><h2>כניסת תלמיד</h2><input type="text" id="childCode" placeholder="הכניסו את הקוד שקיבלתם"><button class="big" onclick="enter()">כניסה למשימות שלי</button><div id="play"></div></div>
+<div id="childPanel" class="card" hidden><h2>כניסת תלמיד</h2><input type="text" id="childCode" placeholder="הכניסו את הקוד שקיבלתם"><button class="big" onclick="enter()">כניסה למשימות שלי</button><div id="play"></div></div>
 </div>
 <script>
 const DB="https://adi-learning-2edf4-default-rtdb.firebaseio.com";
@@ -22,8 +22,8 @@ const CATALOG=[
 {id:'en-vocab',subject:'אנגלית',title:'אוצר מילים',desc:'מילה באנגלית ותרגום'},
 {id:'en-letter',subject:'אנגלית',title:'אות חסרה',desc:'השלמת אות במילה'}];
 let selected=new Set(),currentCode=null,currentData=null,curTask=null,curQ=0,curCorrect=0,curWrong=[];
-function show(t){parent.hidden=t!=='parent';child.hidden=t!=='child';tabParent.classList.toggle('on',t==='parent');tabChild.classList.toggle('on',t==='child')}
-catalog.innerHTML=CATALOG.map(c=>`<label class="task" id="t-${c.id}"><input type="checkbox" onchange="toggle('${c.id}',this.checked)"><span><b>${c.subject}: ${c.title}</b><br><span class="small">${c.desc} · 10 שאלות</span></span></label>`).join('');
+function show(t){document.getElementById('parentPanel').hidden=t!=='parent';document.getElementById('childPanel').hidden=t!=='child';tabParent.classList.toggle('on',t==='parent');tabChild.classList.toggle('on',t==='child')}
+catalog.innerHTML=['עברית','חשבון','אנגלית'].map(sub=>'<h3>'+sub+'</h3>'+CATALOG.filter(c=>c.subject===sub).map(c=>`<label class="task" id="t-${c.id}"><input type="checkbox" onchange="toggle('${c.id}',this.checked)"><span><b>${c.subject}: ${c.title}</b><br><span class="small">${c.desc} · 10 שאלות</span></span></label>`).join('')).join('');
 function toggle(id,on){on?selected.add(id):selected.delete(id);document.getElementById('t-'+id).classList.toggle('on',on)}
 async function db(path,method='GET',body){let r=await fetch(DB+'/'+path+'.json',{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(!r.ok)throw new Error(r.status);return r.json()}
 function genCode(){let c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='';for(let i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
