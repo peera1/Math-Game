@@ -52,7 +52,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 <canvas id="confetti"></canvas>
 <header><b>🧮 לומדת חשבון</b><a href="../index.html">דף הבית</a><a href="https://peera1.github.io/Hebrew-Learning/">עברית</a><a href="https://peera1.github.io/English-Game/">אנגלית</a></header>
 <div class="wrap">
-<div class="hero"><h1>🏆 הכנה למבחן מחצית במתמטיקה</h1><p>כיתה ד׳ · יום שישי 8.1.27 · בהצלחה מאיין! 💖</p><p>כל הנושאים של אירמה וגלית, בשלוש רמות</p></div>
+<div class="hero"><h1>🏆 הכנה למבחן מחצית במתמטיקה</h1><p>כיתה ד׳ · יום שישי 8.1.27 · בהצלחה מעיין! 💖</p><p>כל הנושאים של אירמה וגלית, בשלוש רמות</p></div>
 
 <section class="card" id="setup">
 <h2>1️⃣ בחרי רמה</h2>
@@ -362,8 +362,8 @@ const TOPICS=[
 ["word","🛒","שאלות מילוליות וכסף"],
 ["fractions","🍕","שברים פשוטים"],
 ["geometry","📐","היקף, שטח ומרובעים"]];
-const PRAISE=["כל הכבוד מאיין! 🎉","מעולה! את אלופה! 🌟","נכון מאוד! 💪","יפה מאוד, מאיין! 👏","בדיוק! את בדרך ל־100! 🏆"];
-const ENCOURAGE=["לא נורא, נסי שוב! את יכולה 💪","קרוב! עוד ניסיון אחד 🌈","אל תוותרי, מאיין! חשבי לאט 🐢"];
+const PRAISE=["כל הכבוד מעיין! 🎉","מעולה! את אלופה! 🌟","נכון מאוד! 💪","יפה מאוד, מעיין! 👏","בדיוק! את בדרך ל־100! 🏆"];
+const ENCOURAGE=["לא נורא, נסי שוב! את יכולה 💪","קרוב! עוד ניסיון אחד 🌈","אל תוותרי, מעיין! חשבי לאט 🐢"];
 
 let level="medium",topic="mixed",cur=null,attempts=0,score=0,streak=0,bestStreak=0,done=0,correctCount=0,history=[];
 const $=id=>document.getElementById(id);
@@ -404,7 +404,7 @@ function answer(btn,val){if(val===cur.answer){
  }else{attempts++;btn.classList.add("bad");btn.disabled=true;streak=0;
   if(attempts===1){$("msg").textContent=pick(ENCOURAGE);$("msg").className="msg bad"}
   else{document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(b.innerHTML===cur.answer)b.classList.add("good")});
-   $("msg").textContent="לא נורא מאיין, לומדים מהטעות 💖 התשובה הנכונה מסומנת בירוק.";
+   $("msg").textContent="לא נורא מעיין, לומדים מהטעות 💖 התשובה הנכונה מסומנת בירוק.";
    $("msg").className="msg bad";
    $("explain").innerHTML="💡 "+cur.explain;$("explain").style.display="block";
    history.unshift({q:cur.q,ok:false,corrected:false,ans:cur.answer,topic:cur.topicName});
@@ -416,10 +416,10 @@ function renderHist(){$("histSum").innerHTML="<b>נכון בניסיון ראש�
 function finish(){$("game").classList.add("hidden");$("finish").classList.remove("hidden");
  const stars=correctCount>=9?3:correctCount>=7?2:correctCount>=5?1:0;
  $("finStars").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
- $("finTitle").textContent=correctCount>=9?"מדהים מאיין! את מוכנה למבחן! 🏆":
-  correctCount>=7?"כל הכבוד מאיין! עבודה נהדרת! 🎉":
+ $("finTitle").textContent=correctCount>=9?"מדהים מעיין! את מוכנה למבחן! 🏆":
+  correctCount>=7?"כל הכבוד מעיין! עבודה נהדרת! 🎉":
   correctCount>=5?"יפה מאוד! עוד קצת תרגול ואת שם 💪":"התחלה טובה! נתרגל עוד וזה ישתפר 🌈";
- $("finText").innerHTML="פתרת נכון בניסיון ראשון <b>"+correctCount+" מתוך 10</b> תרגילים.<br>צברת <b>"+score+" נקודות</b> והרצף הכי ארוך שלך היה <b>"+bestStreak+"</b> 🔥<br>בהצלחה במבחן ביום שישי, מאיין! 💖";
+ $("finText").innerHTML="פתרת נכון בניסיון ראשון <b>"+correctCount+" מתוך 10</b> תרגילים.<br>צברת <b>"+score+" נקודות</b> והרצף הכי ארוך שלך היה <b>"+bestStreak+"</b> 🔥<br>בהצלחה במבחן ביום שישי, מעיין! 💖";
  confetti(260)}
 $("startBtn").onclick=start;$("nextBtn").onclick=next;
 $("againBtn").onclick=start;
