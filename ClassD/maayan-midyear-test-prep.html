@@ -118,7 +118,7 @@ const GEN={
 compare(L){const d=digitsFor(L),t=rnd(0,3);
  if(t===0){let a=randDigits(d),b=randDigits(d);if(a===b)b+=rnd(1,9);const big=Math.max(a,b),small=Math.min(a,b);
   const askBig=Math.random()<0.5,ans=askBig?big:small;
-  return Q("איזה מספר הוא ה"+(askBig?"גדול":"קטן")+" ביותר?",M(ans),[M(askBig?small:big),M(ans+10),M(Math.max(0,ans-100))],
+  return Q("איזה מספר הוא ה"+(askBig?"גדול":"קטן")+" ביותר?",M(ans),[M(askBig?small:big),M(askBig?ans-10:ans+10),M(askBig?Math.max(0,ans-100):ans+100)],
    "משווים ספרה אחרי ספרה משמאל. "+M(big)+" גדול מ־"+M(small)+".")}
  if(t===1){let a=randDigits(d),b=randDigits(d);const sign=E(a<b?"&lt;":a>b?"&gt;":"=");
   return Q("איזה סימן מתאים? "+E(fmt(a)+" ? "+fmt(b)),sign,[E("&lt;"),E("&gt;"),E("=")].filter(x=>x!==sign),
