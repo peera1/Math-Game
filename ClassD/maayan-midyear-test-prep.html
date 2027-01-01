@@ -100,7 +100,7 @@ const E=s=>'<span class="math">'+s+'</span>';
 const F=(n,d)=>'<span class="frac"><span class="n">'+n+'</span><span class="d">'+d+'</span></span>';
 const BILLS={20:"https://images.greysheet.com/bnb/20211221/Israel_BOI_20_new_shekels_2017.00.00_B442a_P65_0210367281_f.20211221220906651.jpg",50:"https://www.notaphila.de/WebRoot/Store5/Shops/61106782/670E/302C/DF78/9C00/3266/0A0C/6D0F/5247/Scan_20241015_16.png",100:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/100_old_Shekel_bill.jpg/1280px-100_old_Shekel_bill.jpg"};
 const moneyImg=v=>v>=20?'<img src="'+BILLS[v]+'" alt="שטר '+v+' שקלים">':'<span class="coin">'+v+' ₪</span>';
-function opts4(answer,cands){if(["&lt;","&gt;","="].includes(answer))return shuffle([answer].concat(cands));
+function opts4(answer,cands){if(answer.includes("&lt;")||answer.includes("&gt;")||answer.includes(">=<"))return shuffle([answer].concat(cands));
  const s=new Set([String(answer)]);const out=[answer];
  for(const c of shuffle(cands)){if(out.length>=4)break;const k=String(c);if(c===null||c===undefined||s.has(k))continue;if(typeof c==="number"&&(!isFinite(c)||c<0))continue;s.add(k);out.push(c)}
  let d=1;while(out.length<4){let c;const m=String(answer).match(/>([\d,]+)([^<]*)</);
@@ -120,8 +120,8 @@ compare(L){const d=digitsFor(L),t=rnd(0,3);
   const askBig=Math.random()<0.5,ans=askBig?big:small;
   return Q("איזה מספר הוא ה"+(askBig?"גדול":"קטן")+" ביותר?",M(ans),[M(askBig?small:big),M(ans+10),M(Math.max(0,ans-100))],
    "משווים ספרה אחרי ספרה משמאל. "+M(big)+" גדול מ־"+M(small)+".")}
- if(t===1){let a=randDigits(d),b=randDigits(d);const sign=a<b?"&lt;":a>b?"&gt;":"=";
-  return Q("איזה סימן מתאים? "+E(fmt(a)+" ? "+fmt(b)),sign,["&lt;","&gt;","="].filter(x=>x!==sign),
+ if(t===1){let a=randDigits(d),b=randDigits(d);const sign=E(a<b?"&lt;":a>b?"&gt;":"=");
+  return Q("איזה סימן מתאים? "+E(fmt(a)+" ? "+fmt(b)),sign,[E("&lt;"),E("&gt;"),E("=")].filter(x=>x!==sign),
    M(a)+(a<b?" קטן מ־":a>b?" גדול מ־":" שווה ל־")+M(b)+", לכן הסימן הוא "+sign+".")}
  if(t===2){const base=randDigits(d);const p=rnd(0,d-2);const dig=digitAt(base,p);
   const shown=String(base).split("");shown[d-1-p]="□";
