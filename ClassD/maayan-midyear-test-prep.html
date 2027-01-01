@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הכנה למבחן מחצית במתמטיקה כיתה ד׳ - עדי פאר</title>
+<meta name="description" content="לומדת הכנה למבחן מחצית במתמטיקה לכיתה ד׳: כל הנושאים, שלוש רמות, תרגילים מתחלפים, משחק וקונפטי.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,"Segoe UI",sans-serif;background:#f0f4f9;color:#1f1f1f}
+header{background:#fff;box-shadow:0 1px 6px #0002;padding:10px 16px;display:flex;gap:14px;align-items:center;position:sticky;top:0;z-index:5}
+header a{color:#1a73e8;text-decoration:none;font-weight:700}header b{font-size:18px}
+.wrap{max-width:1060px;margin:auto;padding:16px}
+.hero{background:linear-gradient(135deg,#1a73e8,#9334e6);color:#fff;border-radius:24px;padding:26px;text-align:center;box-shadow:0 6px 20px #1a73e855}
+.hero h1{margin:0 0 8px;font-size:clamp(26px,6vw,42px)}.hero p{margin:4px;font-size:18px}
+.card{background:#fff;border-radius:20px;padding:20px;margin-top:16px;box-shadow:0 2px 10px #0001}
+h2{margin:0 0 12px}.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{border:2px solid #dadce0;background:#fff;border-radius:999px;padding:12px 22px;font-size:18px;font-weight:700;cursor:pointer}
+.chip.on{background:#e8f0fe;border-color:#1a73e8;color:#1a73e8}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.topic{border:2px solid #dadce0;background:#fff;border-radius:16px;padding:16px 10px;font-size:17px;font-weight:700;cursor:pointer;text-align:center;line-height:1.35}
+.topic span{display:block;font-size:30px;margin-bottom:6px}.topic.on{border-color:#1a73e8;background:#e8f0fe;color:#174ea6}
+.big{display:block;width:100%;margin-top:18px;background:#1a73e8;color:#fff;border:0;border-radius:999px;padding:17px;font-size:22px;font-weight:800;cursor:pointer}
+.big.green{background:#188038}.big:active{transform:scale(.98)}
+.layout{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
+@media(max-width:760px){.layout{grid-template-columns:1fr}}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.stat{background:#e8f0fe;color:#174ea6;border-radius:999px;padding:7px 14px;font-weight:800}
+.bar{height:14px;background:#e8eaed;border-radius:999px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#34a853,#fbbc04);width:0;transition:width .4s}
+.q{font-size:clamp(21px,5vw,29px);font-weight:700;line-height:1.6;text-align:center;margin:14px 0}
+.math{direction:ltr;unicode-bidi:isolate;display:inline-block;font-weight:800}
+.visual{text-align:center;margin:10px 0}.visual img{max-width:min(220px,80vw);border-radius:10px;box-shadow:0 2px 8px #0003}
+.coin{display:inline-grid;place-items:center;width:66px;height:66px;border-radius:50%;border:3px solid #d18a24;background:radial-gradient(circle at 35% 30%,#fff5b4,#f8cf59 68%,#e8a82e);color:#69420a;font-weight:900;font-size:19px;margin:4px;vertical-align:middle}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+@media(max-width:480px){.opts{grid-template-columns:1fr}}
+.opt{border:2px solid #dadce0;background:#fff;border-radius:16px;padding:17px;font-size:21px;font-weight:700;cursor:pointer;min-height:64px}
+.opt:hover{border-color:#1a73e8}.opt.good{background:#e6f4ea;border-color:#188038;color:#137333}
+.opt.bad{background:#fce8e6;border-color:#d93025;color:#a50e0e}.opt:disabled{cursor:default;opacity:.85}
+.msg{text-align:center;font-size:20px;font-weight:800;min-height:34px;margin-top:14px;line-height:1.5}
+.msg.good{color:#137333}.msg.bad{color:#b06000}
+.explain{background:#fef7e0;border-radius:14px;padding:14px;font-size:18px;line-height:1.6;display:none;margin-top:10px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;line-height:1.15;font-weight:800}
+.frac .n{border-bottom:3px solid currentColor;padding:0 8px}.frac .d{padding:0 8px}
+.hist{list-style:none;padding:0;margin:0;max-height:520px;overflow:auto}
+.hist li{border-bottom:1px solid #eee;padding:9px 2px;font-size:16px;line-height:1.5}
+.hidden{display:none!important}.center{text-align:center}
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+.trophy{font-size:76px}.stars{font-size:40px;letter-spacing:6px}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<header><b>🧮 לומדת חשבון</b><a href="../index.html">דף הבית</a><a href="https://peera1.github.io/Hebrew-Learning/">עברית</a><a href="https://peera1.github.io/English-Game/">אנגלית</a></header>
+<div class="wrap">
+<div class="hero"><h1>🏆 הכנה למבחן מחצית במתמטיקה</h1><p>כיתה ד׳ · יום שישי 8.1.27 · בהצלחה מאיין! 💖</p><p>כל הנושאים של אירמה וגלית, בשלוש רמות</p></div>
+
+<section class="card" id="setup">
+<h2>1️⃣ בחרי רמה</h2>
+<div class="chips" id="levels">
+<button class="chip" data-level="easy">🟢 קל</button>
+<button class="chip on" data-level="medium">🟡 בינוני</button>
+<button class="chip" data-level="hard">🔴 קשה</button>
+</div>
+<h2 style="margin-top:22px">2️⃣ בחרי נושא</h2>
+<div class="topics" id="topics"></div>
+<button class="big green" id="startBtn">▶️ מתחילים! סבב של 10 תרגילים</button>
+</section>
+
+<div class="layout hidden" id="game">
+<section class="card">
+<div class="stats"><span class="stat" id="stScore">⭐ 0 נקודות</span><span class="stat" id="stStreak">🔥 רצף 0</span><span class="stat" id="stProg">תרגיל 1 מתוך 10</span><span class="stat" id="stTopic"></span></div>
+<div class="bar"><i id="barFill"></i></div>
+<div class="q" id="qText"></div>
+<div class="visual" id="qVisual"></div>
+<div class="opts" id="opts"></div>
+<div class="msg" id="msg"></div>
+<div class="explain" id="explain"></div>
+<button class="big hidden" id="nextBtn">התרגיל הבא ←</button>
+<button class="big hidden" id="backBtn" style="background:#5f6368">חזרה לבחירת נושא</button>
+</section>
+<aside class="card"><h2>📋 התרגילים שלי</h2><div id="histSum"></div><ul class="hist" id="hist"></ul></aside>
+</div>
+
+<section class="card hidden center" id="finish">
+<div class="trophy">🏆</div><h2 id="finTitle"></h2><div class="stars" id="finStars"></div>
+<p id="finText" style="font-size:20px;line-height:1.6"></p>
+<button class="big green" id="againBtn">🎲 עוד סבב, תרגילים חדשים</button>
+<button class="big" id="changeBtn" style="background:#5f6368">בחירת נושא אחר</button>
+</section>
+</div>
+
+<script>
+"use strict";
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=n=>Number(n).toLocaleString("en-US");
+const M=n=>'<span class="math">'+fmt(n)+'</span>';
+const E=s=>'<span class="math">'+s+'</span>';
+const F=(n,d)=>'<span class="frac"><span class="n">'+n+'</span><span class="d">'+d+'</span></span>';
+const BILLS={20:"https://images.greysheet.com/bnb/20211221/Israel_BOI_20_new_shekels_2017.00.00_B442a_P65_0210367281_f.20211221220906651.jpg",50:"https://www.notaphila.de/WebRoot/Store5/Shops/61106782/670E/302C/DF78/9C00/3266/0A0C/6D0F/5247/Scan_20241015_16.png",100:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/100_old_Shekel_bill.jpg/1280px-100_old_Shekel_bill.jpg"};
+const moneyImg=v=>v>=20?'<img src="'+BILLS[v]+'" alt="שטר '+v+' שקלים">':'<span class="coin">'+v+' ₪</span>';
+function opts4(answer,cands){if(["&lt;","&gt;","="].includes(answer))return shuffle([answer].concat(cands));
+ const s=new Set([String(answer)]);const out=[answer];
+ for(const c of shuffle(cands)){if(out.length>=4)break;const k=String(c);if(c===null||c===undefined||s.has(k))continue;if(typeof c==="number"&&(!isFinite(c)||c<0))continue;s.add(k);out.push(c)}
+ let d=1;while(out.length<4){let c;const m=String(answer).match(/>([\d,]+)([^<]*)</);
+  if(m){const num=parseInt(m[1].replace(/,/g,""),10);const v=num+d*7;c=String(answer).replace(m[1],fmt(v))}
+  else if(typeof answer==="number")c=answer+d*7;else c=answer+" "+d;
+  if(!s.has(String(c))){s.add(String(c));out.push(c)}d++}
+ return shuffle(out)}
+function Q(q,answer,cands,explain,visual){return{q:q,options:opts4(answer,cands),answer:answer,explain:explain,visual:visual||""}}
+const PLACES=["יחידות","עשרות","מאות","אלפים","עשרות אלפים","מאות אלפים"];
+const digitAt=(n,p)=>Math.floor(n/Math.pow(10,p))%10;
+function randDigits(d){let n=rnd(1,9);for(let i=1;i<d;i++)n=n*10+rnd(0,9);return n}
+const digitsFor=L=>L==="easy"?3:L==="medium"?4:pick([5,6]);
+
+const GEN={
+compare(L){const d=digitsFor(L),t=rnd(0,3);
+ if(t===0){let a=randDigits(d),b=randDigits(d);if(a===b)b+=rnd(1,9);const big=Math.max(a,b),small=Math.min(a,b);
+  const askBig=Math.random()<0.5,ans=askBig?big:small;
+  return Q("איזה מספר הוא ה"+(askBig?"גדול":"קטן")+" ביותר?",M(ans),[M(askBig?small:big),M(ans+10),M(Math.max(0,ans-100))],
+   "משווים ספרה אחרי ספרה משמאל. "+M(big)+" גדול מ־"+M(small)+".")}
+ if(t===1){let a=randDigits(d),b=randDigits(d);const sign=a<b?"&lt;":a>b?"&gt;":"=";
+  return Q("איזה סימן מתאים? "+E(fmt(a)+" ? "+fmt(b)),sign,["&lt;","&gt;","="].filter(x=>x!==sign),
+   M(a)+(a<b?" קטן מ־":a>b?" גדול מ־":" שווה ל־")+M(b)+", לכן הסימן הוא "+sign+".")}
+ if(t===2){const base=randDigits(d);const p=rnd(0,d-2);const dig=digitAt(base,p);
+  const shown=String(base).split("");shown[d-1-p]="□";
+  const greater=Math.random()<0.5;let other;
+  if(greater){other=base-(dig+1)*Math.pow(10,p)+rnd(0,Math.pow(10,p)-1);if(other<0)other=base-1}
+  else{other=base+(9-dig)*Math.pow(10,p)+rnd(0,Math.pow(10,p)-1)}
+  const valid=[];for(let x=0;x<=9;x++){const v=base+(x-dig)*Math.pow(10,p);if(greater?v>other:v<other)valid.push(x)}
+  if(valid.length===0||valid.length>7)return GEN.compare(L);
+  const ans=pick(valid);const bad=[0,1,2,3,4,5,6,7,8,9].filter(x=>!valid.includes(x));
+  return Q("איזו ספרה אפשר לשים במקום □ כדי שהאי־שוויון יהיה נכון?<br>"+E(shown.join("")+(greater?" &gt; ":" &lt; ")+fmt(other)),
+   String(ans),bad.map(String),"בודקים: כששמים "+ans+" מקבלים "+M(base+(ans-dig)*Math.pow(10,p))+", וזה "+(greater?"גדול":"קטן")+" מ־"+M(other)+".")}
+ const arr=[randDigits(d),randDigits(d),randDigits(d)];const mx=Math.max(...arr);
+ return Q("איזה מספר הוא הגדול ביותר?",M(mx),arr.filter(x=>x!==mx).map(M).concat([M(mx-10)]),
+  "המספר הגדול ביותר הוא "+M(mx)+", כי משווים קודם את הספרה השמאלית ביותר.")},
+
+place(L){const d=digitsFor(L),n=randDigits(d),p=rnd(0,d-1),dig=digitAt(n,p),t=rnd(0,2);
+ if(t===0)return Q("במספר "+M(n)+", מהי הספרה במקום ה"+PLACES[p]+"?",String(dig),
+   [String(digitAt(n,(p+1)%d)),String(digitAt(n,Math.max(0,p-1))),String((dig+1)%10),String((dig+2)%10),String((dig+9)%10)],
+   "במספר "+M(n)+" הספרה במקום ה"+PLACES[p]+" היא "+dig+".");
+ if(t===1){const val=dig*Math.pow(10,p);
+  return Q("מהו ערך הספרה "+dig+" במספר "+M(n)+"? (היא במקום ה"+PLACES[p]+")",M(val),
+   [M(dig*Math.pow(10,p+1)),M(p>0?dig*Math.pow(10,p-1):dig+1),M(dig),M((dig+1)*Math.pow(10,p)),M(dig*Math.pow(10,p)+Math.pow(10,p))],
+   "הספרה "+dig+" במקום ה"+PLACES[p]+" שווה "+M(val)+".")}
+ const total=Math.floor(n/Math.pow(10,p));
+ return Q("כמה "+PLACES[p]+" שלמות יש במספר "+M(n)+"?",M(total),
+  [M(dig),M(total+1),M(Math.max(0,total-1)),M(total+10),M(Math.max(0,total-10))],
+  "במספר "+M(n)+" יש "+M(total)+" "+PLACES[p]+" שלמות. שימי לב: זו לא רק הספרה "+dig+"!")},
+
+decompose(L){const d=digitsFor(L);let n=randDigits(d);const parts=[];
+ for(let p=d-1;p>=0;p--){const dig=digitAt(n,p);if(dig)parts.push(dig*Math.pow(10,p))}
+ if(parts.length<2)return GEN.decompose(L);
+ const t=rnd(0,2);
+ if(t===0){const wrong1=parts.map((x,i)=>i===0?x/10:x).join(" + ");
+  const wrong2=parts.slice().reverse().map(x=>fmt(x)).join(" + ");
+  const wrong3=parts.map(x=>fmt(x)).join(" + ").replace(/0/g,"");
+  return Q("איך מפרקים את המספר "+M(n)+" לפי ערך מקום?",E(parts.map(x=>fmt(x)).join(" + ")),
+   [E(wrong1),E(fmt(n)+" + 0"),E(wrong3)],
+   "מפרקים לפי מקום: "+E(parts.map(x=>fmt(x)).join(" + ")+" = "+fmt(n))+".")}
+ if(t===1)return Q("איזה מספר מתקבל מהפירוק?<br>"+E(parts.map(x=>fmt(x)).join(" + ")),M(n),
+   [M(n+100),M(n-10),M(Number(String(n).split("").reverse().join("")))],
+   "מחברים את החלקים ומקבלים "+M(n)+".");
+ const i=rnd(0,parts.length-1),missing=parts[i];
+ const shown=parts.map((x,j)=>j===i?"□":fmt(x)).join(" + ");
+ return Q("השלימי את המספר החסר:<br>"+E(shown+" = "+fmt(n)),M(missing),
+   [M(missing/10),M(missing*10),M(missing+Math.pow(10,String(missing).length-1))],
+   "החלק החסר הוא "+M(missing)+", כי "+E(parts.map(x=>fmt(x)).join(" + ")+" = "+fmt(n))+".")},
+
+sequence(L){let step,start;
+ if(L==="easy"){step=pick([2,3,4,5,10]);start=rnd(2,80)}
+ else if(L==="medium"){step=pick([6,7,8,9,11,15,20,25,50]);start=rnd(10,400)}
+ else{step=pick([12,15,25,40,75,125,150,250,500,1000]);start=rnd(100,5000)}
+ const back=Math.random()<0.4;const dir=back?-step:step;
+ if(back&&start+dir*5<0)start=Math.abs(dir)*6+rnd(1,50);
+ const seq=[0,1,2,3,4,5].map(i=>start+dir*i);
+ const miss=rnd(1,5);const ans=seq[miss];
+ const shown=seq.map((x,i)=>i===miss?"□":fmt(x)).join(" , ");
+ return Q("השלימי את המספר החסר בסדרה:<br>"+E(shown),M(ans),
+  [M(ans+step),M(Math.max(0,ans-step)),M(Math.max(0,ans+(back?-1:1))),M(ans+2*step)],
+  "בסדרה קופצים כל פעם ב־"+step+" "+(back?"אחורה":"קדימה")+", ולכן המספר החסר הוא "+M(ans)+".")},
+
+numberline(L){const t=rnd(0,2);
+ if(t===0){const step=L==="easy"?10:L==="medium"?100:1000;const base=rnd(1,8)*step;
+  const pos=rnd(1,9);const ans=base+pos*step/10* (step===10?1:1);const val=base+pos*(step/10);
+  let ticks="";for(let i=0;i<=10;i++){const x=30+i*54;const lab=i===0||i===10?'<text x="'+x+'" y="92" text-anchor="middle" font-size="15" font-weight="bold">'+fmt(base+i*step/10*10/10* (step===10?1:step/10))+'</text>':""}
+  // build clean svg
+  const lo=base,hi=base+step;const pointVal=lo+pos*(step/10);
+  let svg='<svg width="100%" viewBox="0 0 600 110" style="max-width:560px"><line x1="30" y1="55" x2="570" y2="55" stroke="#1a73e8" stroke-width="4"/>';
+  for(let i=0;i<=10;i++){const x=30+i*54;svg+='<line x1="'+x+'" y1="45" x2="'+x+'" y2="65" stroke="#1a73e8" stroke-width="3"/>';
+   if(i===0||i===10)svg+='<text x="'+x+'" y="95" text-anchor="middle" font-size="16" font-weight="bold">'+fmt(lo+i*(step/10))+'</text>'}
+  const px=30+pos*54;svg+='<circle cx="'+px+'" cy="55" r="11" fill="#d93025"/><text x="'+px+'" y="30" text-anchor="middle" font-size="20" font-weight="bold" fill="#d93025">?</text></svg>';
+  return Q("איזה מספר מסומן בנקודה האדומה על ישר המספרים?",M(pointVal),
+   [M(pointVal+step/10),M(pointVal-step/10),M(pointVal+step/2)],
+   "כל קפיצה על הישר היא "+(step/10)+". מהמספר "+M(lo)+" קופצים "+pos+" קפיצות ומגיעים ל־"+M(pointVal)+".",svg)}
+ if(t===1){const n=L==="easy"?rnd(11,99):L==="medium"?rnd(101,999):rnd(1001,9999);
+  const unit=L==="easy"?10:100;const lo=Math.floor(n/unit)*unit,hi=lo+unit;
+  return Q("המספר "+M(n)+" נמצא על ישר המספרים בין אילו שני מספרים עגולים?",
+   E(fmt(lo)+" , "+fmt(hi)),[E(fmt(lo-unit)+" , "+fmt(lo)),E(fmt(hi)+" , "+fmt(hi+unit)),E(fmt(lo)+" , "+fmt(hi+unit))],
+   M(n)+" גדול מ־"+M(lo)+" וקטן מ־"+M(hi)+".")}
+ const start=L==="easy"?rnd(5,60):rnd(50,600);const jump=pick([5,10,20,25,50,100]);const jumps=rnd(2,6);
+ const ans=start+jump*jumps;
+ return Q("מתחילים ב־"+M(start)+" על ישר המספרים וקופצים "+jumps+" קפיצות של "+jump+" קדימה. לאן מגיעים?",M(ans),
+  [M(start+jump),M(ans+jump),M(ans-jump)],
+  E(fmt(start)+" + "+jumps+" × "+jump+" = "+fmt(ans))+".")},
+
+addsub(L){const d=digitsFor(L);const t=rnd(0,2);
+ if(t===2){const a=randDigits(d),b=randDigits(d-1),sum=a+b;
+  return Q("השלימי את המספר החסר:<br>"+E(fmt(a)+" + □ = "+fmt(sum)),M(b),
+   [M(b+10),M(Math.max(0,b-10)),M(b+100)],
+   "מחסרים: "+E(fmt(sum)+" − "+fmt(a)+" = "+fmt(b))+".")}
+ let a=randDigits(d),b=randDigits(Math.max(2,d-1));
+ if(t===1&&a<b)[a,b]=[b,a];
+ const ans=t===0?a+b:a-b;
+ const noCarry=t===0?a+b-10:a-b+10;
+ return Q("חשבי:<br>"+E(fmt(a)+(t===0?" + ":" − ")+fmt(b)+" = ?"),M(ans),
+  [M(noCarry),M(ans+100),M(Math.max(0,ans-10))],
+  E(fmt(a)+(t===0?" + ":" − ")+fmt(b)+" = "+fmt(ans))+". שימי לב להמרה בין המקומות!")},
+
+order(L){const t=rnd(0,5);const a=rnd(3,L==="hard"?90:30),b=rnd(2,9),c=rnd(2,9);
+ if(t===0){const kind=pick(["+0","×1","×0","÷1"]);
+  const ans=kind==="×0"?0:a;
+  return Q("חשבי:<br>"+E(a+" "+kind+" = ?"),M(ans),[M(a+1),M(kind==="×0"?a:0),M(a*2)],
+   kind==="×0"?"כל מספר כפול 0 שווה 0.":kind==="+0"?"הוספת 0 לא משנה את המספר.":"כפל או חילוק ב־1 לא משנים את המספר.")}
+ if(t===1){const ans=a+b*c;return Q("חשבי לפי סדר פעולות:<br>"+E(a+" + "+b+" × "+c+" = ?"),M(ans),
+   [M((a+b)*c),M(a+b+c),M(ans+b)],"קודם כפל: "+E(b+" × "+c+" = "+(b*c))+", ואז "+E(a+" + "+(b*c)+" = "+ans)+".")}
+ if(t===2){const ans=(a+b)*c;return Q("חשבי לפי סדר פעולות:<br>"+E("("+a+" + "+b+") × "+c+" = ?"),M(ans),
+   [M(a+b*c),M(a+b+c),M(ans-c)],"קודם הסוגריים: "+E(a+" + "+b+" = "+(a+b))+", ואז "+E((a+b)+" × "+c+" = "+ans)+".")}
+ if(t===3){const x=rnd(3,12),y=rnd(2,9),z=rnd(1,Math.max(1,x*y-1));const ans=x*y-z;
+  return Q("חשבי לפי סדר פעולות:<br>"+E(x+" × "+y+" − "+z+" = ?"),M(ans),
+   [M(x*(y-z>0?y-z:1)),M(ans+z),M(Math.max(0,ans-y))],
+   "קודם כפל: "+E(x+" × "+y+" = "+(x*y))+", ואז מחסרים "+z+" ומקבלים "+ans+".")}
+ if(t===4){const q=rnd(2,12),dv=rnd(2,9),add=rnd(2,30);const ans=q+add;
+  return Q("חשבי לפי סדר פעולות:<br>"+E((q*dv)+" ÷ "+dv+" + "+add+" = ?"),M(ans),
+   [M(q*dv+add),M(ans+dv),M(Math.max(0,ans-1))],
+   "קודם חילוק: "+E((q*dv)+" ÷ "+dv+" = "+q)+", ואז "+E(q+" + "+add+" = "+ans)+".")}
+ const x=rnd(2,9),y=rnd(2,9),z=rnd(2,9);const ans=x*y+z;
+ return Q("איזה תרגיל נותן תוצאה "+ans+"?",E(x+" × "+y+" + "+z),
+  [E(x+" + "+y+" × "+z),E(x+" × ("+y+" + "+z+")"),E(x+" × "+y+" − "+z)],
+  E(x+" × "+y+" = "+(x*y))+", ועוד "+z+" שווה "+ans+".")},
+
+muldiv(L){const t=rnd(0,3);
+ if(t===0){let a,b;
+  if(L==="easy"){a=rnd(2,9);b=rnd(2,9)}else if(L==="medium"){a=rnd(11,49);b=rnd(2,9)}
+  else{a=pick([rnd(101,499),rnd(11,29)]);b=a>100?rnd(2,9):rnd(11,19)}
+  const ans=a*b;return Q("חשבי:<br>"+E(fmt(a)+" × "+fmt(b)+" = ?"),M(ans),
+   [M(ans+a),M(ans-b),M(a*(b+1)),M(Math.max(0,a*(b-1))),M(ans+b)],E(fmt(a)+" × "+fmt(b)+" = "+fmt(ans))+".")}
+ if(t===1){const dv=rnd(2,9);let q=L==="easy"?rnd(2,9):L==="medium"?rnd(11,60):rnd(101,400);
+  const n=dv*q;return Q("חשבי:<br>"+E(fmt(n)+" ÷ "+dv+" = ?"),M(q),
+   [M(q+1),M(Math.max(1,q-1)),M(q+10)],"בודקים בכפל: "+E(q+" × "+dv+" = "+fmt(n))+".")}
+ if(t===2){const a=rnd(3,12),b=rnd(3,12);const ans=b;
+  return Q("השלימי את המספר החסר:<br>"+E(a+" × □ = "+(a*b)),M(ans),
+   [M(ans+1),M(Math.max(1,ans-1)),M(a)],E((a*b)+" ÷ "+a+" = "+b)+".")}
+ const base=pick([10,100,1000]);const a=rnd(2,90);const ans=a*base;
+ return Q("חשבי:<br>"+E(a+" × "+fmt(base)+" = ?"),M(ans),
+  [M(a*(base/10)),M(ans*10),M(ans+base)],
+  "כופלים ב־"+fmt(base)+" ומוסיפים אפסים: "+E(a+" × "+fmt(base)+" = "+fmt(ans))+".")},
+
+word(L){const names=[["נועה","קנתה","שילמה","תקבל","לה"],["מאיה","קנתה","שילמה","תקבל","לה"],["תמר","קנתה","שילמה","תקבל","לה"],["איתי","קנה","שילם","יקבל","לו"],["עומר","קנה","שילם","יקבל","לו"],["יואב","קנה","שילם","יקבל","לו"]];
+ const [name,bought,paid,willGet,toHim]=pick(names);
+ const items=[["מחברת",8],["עיפרון",4],["ספר",35],["משחק",60],["חולצה",45],["כדור",28],["תיק",90],["בובה",52]];
+ const t=rnd(0,5);
+ if(t===0){const [it,price]=pick(items);const qty=L==="easy"?rnd(2,6):rnd(3,15);const ans=price*qty;
+  return Q(name+" "+bought+" "+qty+" "+it+"ים, כל אחד ב־"+price+" ₪. כמה "+paid+" בסך הכול?",M(ans)+" ₪",
+   [M(ans+price)+" ₪",M(price+qty)+" ₪",M(Math.max(0,ans-price))+" ₪"],
+   E(qty+" × "+price+" = "+ans)+" שקלים.")}
+ if(t===1){const total=rnd(30,90);const pay=pick([50,100,100].filter(p=>p>total));const ans=pay-total;
+  const bill=pay;
+  return Q(name+" "+bought+" ספר ב־"+total+" ₪ ו"+paid+" בשטר של "+pay+" ₪. כמה עודף "+willGet+"?",M(ans)+" ₪",
+   [M(ans+10)+" ₪",M(Math.max(0,ans-10))+" ₪",M(pay)+" ₪"],
+   E(pay+" − "+total+" = "+ans)+" שקלים עודף.",moneyImg(bill))}
+ if(t===2){const coins=shuffle([10,5,2,1,10,5]).slice(0,L==="easy"?3:4);const ans=coins.reduce((s,x)=>s+x,0);
+  return Q("ל"+name+" יש מטבעות כמו בתמונה. כמה כסף יש "+toHim+" בסך הכול?",M(ans)+" ₪",
+   [M(ans+1)+" ₪",M(Math.max(0,ans-2))+" ₪",M(ans+10)+" ₪"],
+   "מחברים: "+coins.join(" + ")+" = "+ans+" שקלים.",coins.map(moneyImg).join(""))}
+ if(t===3){const groups=rnd(3,9),each=rnd(4,15),ans=groups*each;
+  return Q("בכיתה יש "+groups+" קבוצות, ובכל קבוצה "+each+" ילדים. כמה ילדים יש בכיתה?",M(ans),
+   [M(groups+each),M(ans+each),M(Math.max(0,ans-groups))],
+   E(groups+" × "+each+" = "+ans)+" ילדים.")}
+ if(t===4){const total=pick([24,30,36,40,48,60,72,84,96]);const dv=pick([2,3,4,6,8].filter(x=>total%x===0));const ans=total/dv;
+  return Q("מחלקים "+total+" סוכריות שווה בשווה בין "+dv+" ילדים. כמה סוכריות יקבל כל ילד?",M(ans),
+   [M(ans+1),M(Math.max(1,ans-1)),M(total-dv)],
+   E(total+" ÷ "+dv+" = "+ans)+" סוכריות לכל ילד.")}
+ const a=rnd(120,600),b=rnd(40,300);const ans=a+b;
+ return Q("בספרייה היו "+fmt(a)+" ספרים. הביאו עוד "+fmt(b)+" ספרים. כמה ספרים יש עכשיו בספרייה?",M(ans),
+  [M(ans+100),M(Math.max(0,ans-10)),M(Math.abs(a-b))],
+  E(fmt(a)+" + "+fmt(b)+" = "+fmt(ans))+" ספרים.")},
+
+fractions(L){const t=rnd(0,4);
+ if(t===0){const d=pick(L==="easy"?[2,3,4]:[3,4,5,6,8,10]);const n=rnd(1,d-1);
+  let svg='<svg width="220" height="220" viewBox="0 0 220 220">';
+  for(let i=0;i<d;i++){const a1=(i/d)*2*Math.PI-Math.PI/2,a2=((i+1)/d)*2*Math.PI-Math.PI/2;
+   const x1=110+95*Math.cos(a1),y1=110+95*Math.sin(a1),x2=110+95*Math.cos(a2),y2=110+95*Math.sin(a2);
+   svg+='<path d="M110 110 L'+x1.toFixed(1)+' '+y1.toFixed(1)+' A95 95 0 0 1 '+x2.toFixed(1)+' '+y2.toFixed(1)+' Z" fill="'+(i<n?"#f9ab00":"#e8eaed")+'" stroke="#5f6368" stroke-width="2"/>'}
+  svg+='</svg>';
+  const cands=[F(d-n,d),F(n,d+1),F(Math.min(d,n+1),d)].filter(x=>x!==F(n,d));
+  return Q("איזה שבר מהעיגול צבוע בצהוב?",F(n,d),cands,
+   "העיגול מחולק ל־"+d+" חלקים שווים, ו־"+n+" מהם צבועים. השבר הוא "+F(n,d)+".",svg)}
+ if(t===1){const d=pick([4,5,6,8,10]);const n=rnd(1,d-1);
+  let svg='<svg width="100%" viewBox="0 0 500 90" style="max-width:480px">';
+  for(let i=0;i<d;i++)svg+='<rect x="'+(10+i*(480/d))+'" y="15" width="'+(480/d-3)+'" height="60" rx="6" fill="'+(i<n?"#34a853":"#e8eaed")+'" stroke="#5f6368" stroke-width="2"/>';
+  svg+='</svg>';
+  return Q("איזה שבר מהמלבן צבוע בירוק?",F(n,d),[F(d-n,d),F(n,d+2),F(Math.max(1,n-1),d)].filter(x=>x!==F(n,d)),
+   "המלבן מחולק ל־"+d+" חלקים שווים, ו־"+n+" צבועים: "+F(n,d)+".",svg)}
+ if(t===2){const d=pick([3,4,5,6,8]);let a=rnd(1,d-1),b=rnd(1,d-1);if(a===b)b=b%d+1;
+  const big=Math.max(a,b);
+  return Q("איזה שבר גדול יותר?",F(big,d),[F(Math.min(a,b),d),F(big,d+1),F(1,d)].filter(x=>x!==F(big,d)),
+   "כשהמכנה שווה, השבר עם המונה הגדול יותר הוא הגדול: "+F(big,d)+".")}
+ if(t===3){const d=pick([2,3,4,5,6]);const n=rnd(1,d-1);const whole=d*rnd(2,9);const ans=whole/d*n;
+  return Q("כמה זה "+F(n,d)+" מתוך "+whole+"?",M(ans),
+   [M(whole/d),M(ans+whole/d),M(Math.max(0,ans-1))],
+   "מחלקים "+whole+" ל־"+d+" חלקים שווים: כל חלק "+(whole/d)+". לוקחים "+n+" חלקים: "+ans+".")}
+ const d=pick([3,4,5,6,8,10]);const n=rnd(1,d-1);const ans=d-n;
+ return Q("השלימי לשלם אחד:<br>"+F(n,d)+" + "+F("□",d)+" = 1",String(ans),
+  [String(d),String(Math.max(0,ans-1)),String(ans+1)],
+  "צריך "+F(ans,d)+" כדי להגיע ל־"+F(d,d)+", שהוא שלם אחד.")},
+
+geometry(L){const t=rnd(0,4);
+ if(t===0){const w=rnd(3,15),h=rnd(2,12);const askArea=Math.random()<0.5;
+  const ans=askArea?w*h:2*(w+h);
+  const svg='<svg width="100%" viewBox="0 0 420 220" style="max-width:420px"><rect x="90" y="40" width="240" height="130" fill="#e8f0fe" stroke="#1a73e8" stroke-width="4"/><text x="210" y="30" text-anchor="middle" font-size="20" font-weight="bold">'+w+' ס״מ</text><text x="55" y="110" text-anchor="middle" font-size="20" font-weight="bold">'+h+' ס״מ</text></svg>';
+  return Q("מהו ה"+(askArea?"שטח":"היקף")+" של המלבן?",M(ans)+(askArea?" סמ״ר":" ס״מ"),
+   [M(askArea?2*(w+h):w*h)+(askArea?" סמ״ר":" ס״מ"),M(ans+w)+(askArea?" סמ״ר":" ס״מ"),M(Math.max(1,ans-h))+(askArea?" סמ״ר":" ס״מ")],
+   askArea?"שטח מלבן = אורך × רוחב = "+E(w+" × "+h+" = "+ans)+" סמ״ר.":
+           "היקף מלבן = פעמיים אורך ועוד פעמיים רוחב = "+E("2 × ("+w+" + "+h+") = "+ans)+" ס״מ.",svg)}
+ if(t===1){const s=rnd(3,20);const askArea=Math.random()<0.5;const ans=askArea?s*s:4*s;
+  const svg='<svg width="220" height="220" viewBox="0 0 220 220"><rect x="45" y="45" width="140" height="140" fill="#fef7e0" stroke="#f9ab00" stroke-width="4"/><text x="115" y="35" text-anchor="middle" font-size="20" font-weight="bold">'+s+' ס״מ</text></svg>';
+  return Q("מהו ה"+(askArea?"שטח":"היקף")+" של הריבוע?",M(ans)+(askArea?" סמ״ר":" ס״מ"),
+   [M(askArea?4*s:s*s)+(askArea?" סמ״ר":" ס״מ"),M(ans+s)+(askArea?" סמ״ר":" ס״מ"),M(Math.max(1,ans-2))+(askArea?" סמ״ר":" ס״מ")],
+   askArea?"שטח ריבוע = צלע × צלע = "+E(s+" × "+s+" = "+ans)+" סמ״ר.":
+           "היקף ריבוע = 4 × צלע = "+E("4 × "+s+" = "+ans)+" ס״מ.",svg)}
+ if(t===2){const shapes=[["משולש",3,0],["מרובע",4,2],["מחומש",5,5],["משושה",6,9]];
+  const [name,sides,diag]=pick(shapes);
+  return Q("כמה אלכסונים יש ל"+name+"?",M(diag),
+   [M(sides),M(diag+1),M(Math.max(0,diag-1))],
+   "ל"+name+" יש "+diag+" אלכסונים. אלכסון מחבר שני קודקודים שאינם שכנים.")}
+ if(t===3){const qs=[
+   ["לאיזה מרובע יש שני זוגות של צלעות מקבילות וכל הצלעות שוות?","ריבוע",["מלבן","טרפז","דלתון"],"ריבוע: שני זוגות צלעות מקבילות וכל הצלעות שוות."],
+   ["לאיזה מרובע יש רק זוג אחד של צלעות מקבילות?","טרפז",["ריבוע","מלבן","מקבילית"],"לטרפז יש בדיוק זוג אחד של צלעות מקבילות."],
+   ["באיזה מרובע כל הזוויות ישרות אבל לא כל הצלעות שוות בהכרח?","מלבן",["מעוין","טרפז","דלתון"],"במלבן כל הזוויות ישרות, והצלעות הנגדיות שוות."],
+   ["כמה זוגות של צלעות מקבילות יש במקבילית?","2",["1","0","4"],"במקבילית יש שני זוגות של צלעות מקבילות."],
+   ["באיזה מרובע כל הצלעות שוות אבל הזוויות לא בהכרח ישרות?","מעוין",["מלבן","טרפז","מקבילית"],"במעוין כל הצלעות שוות."]];
+  const [q,ans,bad,ex]=pick(qs);return Q(q,ans,bad,ex)}
+ const w=rnd(4,15),per=2*(w+rnd(2,12));const h=per/2-w;
+ return Q("היקף מלבן הוא "+per+" ס״מ ואחת הצלעות היא "+w+" ס״מ. מה אורך הצלע השנייה?",M(h)+" ס״מ",
+  [M(per-w)+" ס״מ",M(h+2)+" ס״מ",M(Math.max(1,h-1))+" ס״מ"],
+  "חצי היקף הוא "+(per/2)+". מחסרים "+w+" ומקבלים "+h+" ס״מ.")}
+};
+
+const TOPICS=[
+["mixed","🎲","הכול מעורבב"],
+["compare","⚖️","השוואת מספרים וספרה חסרה"],
+["place","🔢","מבנה עשרוני וערך מקום"],
+["decompose","🧩","פירוק לפי ערך מקום"],
+["sequence","🐾","סדרות ודילוגים"],
+["numberline","📏","ישר המספרים"],
+["addsub","➕","חיבור וחיסור גדולים"],
+["order","🧮","חוקי 0 ו־1 וסדר פעולות"],
+["muldiv","✖️","כפל וחילוק"],
+["word","🛒","שאלות מילוליות וכסף"],
+["fractions","🍕","שברים פשוטים"],
+["geometry","📐","היקף, שטח ומרובעים"]];
+const PRAISE=["כל הכבוד מאיין! 🎉","מעולה! את אלופה! 🌟","נכון מאוד! 💪","יפה מאוד, מאיין! 👏","בדיוק! את בדרך ל־100! 🏆"];
+const ENCOURAGE=["לא נורא, נסי שוב! את יכולה 💪","קרוב! עוד ניסיון אחד 🌈","אל תוותרי, מאיין! חשבי לאט 🐢"];
+
+let level="medium",topic="mixed",cur=null,attempts=0,score=0,streak=0,bestStreak=0,done=0,correctCount=0,history=[];
+const $=id=>document.getElementById(id);
+const topicsEl=$("topics");
+TOPICS.forEach(([id,icon,name])=>{const b=document.createElement("button");b.className="topic"+(id===topic?" on":"");
+ b.innerHTML="<span>"+icon+"</span>"+name;b.onclick=()=>{topic=id;document.querySelectorAll(".topic").forEach(x=>x.classList.remove("on"));b.classList.add("on")};
+ topicsEl.appendChild(b)});
+document.querySelectorAll("#levels .chip").forEach(b=>b.onclick=()=>{level=b.dataset.level;
+ document.querySelectorAll("#levels .chip").forEach(x=>x.classList.remove("on"));b.classList.add("on")});
+
+function genQuestion(){const keys=Object.keys(GEN);const k=topic==="mixed"?pick(keys):topic;
+ const q=GEN[k](level);q.topicName=TOPICS.find(t=>t[0]===k)[2];return q}
+function start(){$("setup").classList.add("hidden");$("finish").classList.add("hidden");$("game").classList.remove("hidden");
+ score=0;streak=0;bestStreak=0;done=0;correctCount=0;history=[];renderHist();next()}
+function next(){if(done>=10)return finish();attempts=0;cur=genQuestion();
+ $("qText").innerHTML=cur.q;$("qVisual").innerHTML=cur.visual;
+ $("msg").textContent="";$("msg").className="msg";$("explain").style.display="none";
+ $("nextBtn").classList.add("hidden");$("backBtn").classList.add("hidden");
+ const box=$("opts");box.innerHTML="";
+ cur.options.forEach(o=>{const b=document.createElement("button");b.className="opt";b.innerHTML=o;
+  b.onclick=()=>answer(b,o);box.appendChild(b)});
+ updateStats()}
+function updateStats(){$("stScore").textContent="⭐ "+score+" נקודות";
+ $("stStreak").textContent="🔥 רצף "+streak;
+ $("stProg").textContent="תרגיל "+Math.min(done+1,10)+" מתוך 10";
+ $("stTopic").textContent=cur?cur.topicName:"";
+ $("barFill").style.width=(done*10)+"%"}
+function answer(btn,val){if(val===cur.answer){
+  btn.classList.add("good");document.querySelectorAll(".opt").forEach(b=>b.disabled=true);
+  const pts=attempts===0?10:5;score+=pts;streak++;bestStreak=Math.max(bestStreak,streak);
+  if(attempts===0)correctCount++;
+  $("msg").textContent=pick(PRAISE)+" +"+pts+" נקודות";$("msg").className="msg good";
+  confetti(streak>=3?160:80);
+  history.unshift({q:cur.q,ok:attempts===0,corrected:attempts>0,ans:cur.answer,topic:cur.topicName});
+  done++;renderHist();updateStats();
+  $("nextBtn").textContent=done>=10?"לסיכום הסבב 🏆":"התרגיל הבא ←";
+  $("nextBtn").classList.remove("hidden");
+ }else{attempts++;btn.classList.add("bad");btn.disabled=true;streak=0;
+  if(attempts===1){$("msg").textContent=pick(ENCOURAGE);$("msg").className="msg bad"}
+  else{document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(b.innerHTML===cur.answer)b.classList.add("good")});
+   $("msg").textContent="לא נורא מאיין, לומדים מהטעות 💖 התשובה הנכונה מסומנת בירוק.";
+   $("msg").className="msg bad";
+   $("explain").innerHTML="💡 "+cur.explain;$("explain").style.display="block";
+   history.unshift({q:cur.q,ok:false,corrected:false,ans:cur.answer,topic:cur.topicName});
+   done++;renderHist();updateStats();
+   $("nextBtn").textContent=done>=10?"לסיכום הסבב 🏆":"התרגיל הבא ←";
+   $("nextBtn").classList.remove("hidden")}}}
+function renderHist(){$("histSum").innerHTML="<b>נכון בניסיון ראשון: "+correctCount+" מתוך "+done+"</b>";
+ $("hist").innerHTML=history.map(h=>"<li>"+(h.ok?"✅":h.corrected?"🔁":"❌")+" <b>"+h.topic+"</b><br>"+h.q+"<br>תשובה: "+h.ans+"</li>").join("")}
+function finish(){$("game").classList.add("hidden");$("finish").classList.remove("hidden");
+ const stars=correctCount>=9?3:correctCount>=7?2:correctCount>=5?1:0;
+ $("finStars").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
+ $("finTitle").textContent=correctCount>=9?"מדהים מאיין! את מוכנה למבחן! 🏆":
+  correctCount>=7?"כל הכבוד מאיין! עבודה נהדרת! 🎉":
+  correctCount>=5?"יפה מאוד! עוד קצת תרגול ואת שם 💪":"התחלה טובה! נתרגל עוד וזה ישתפר 🌈";
+ $("finText").innerHTML="פתרת נכון בניסיון ראשון <b>"+correctCount+" מתוך 10</b> תרגילים.<br>צברת <b>"+score+" נקודות</b> והרצף הכי ארוך שלך היה <b>"+bestStreak+"</b> 🔥<br>בהצלחה במבחן ביום שישי, מאיין! 💖";
+ confetti(260)}
+$("startBtn").onclick=start;$("nextBtn").onclick=next;
+$("againBtn").onclick=start;
+$("changeBtn").onclick=()=>{$("finish").classList.add("hidden");$("setup").classList.remove("hidden")};
+$("backBtn").onclick=()=>{$("game").classList.add("hidden");$("setup").classList.remove("hidden")};
+
+function confetti(n){const c=$("confetti"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+ const colors=["#1a73e8","#34a853","#fbbc04","#ea4335","#9334e6","#ff6d01"];
+ const ps=Array.from({length:n},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*0.4,
+  w:6+Math.random()*8,h:8+Math.random()*10,vy:2+Math.random()*4,vx:-2+Math.random()*4,
+  r:Math.random()*Math.PI,vr:-0.15+Math.random()*0.3,col:pick(colors)}));
+ let frames=0;(function tick(){x.clearRect(0,0,c.width,c.height);
+  ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);
+   x.fillStyle=p.col;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
+  if(++frames<150)requestAnimationFrame(tick);else x.clearRect(0,0,c.width,c.height)})()}
+</script>
+</body>
+</html>
