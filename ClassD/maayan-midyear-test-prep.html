@@ -121,7 +121,7 @@ compare(L){const d=digitsFor(L),t=rnd(0,3);
   return Q("איזה מספר הוא ה"+(askBig?"גדול":"קטן")+" ביותר?",M(ans),[M(askBig?small:big),M(askBig?ans-10:ans+10),M(askBig?Math.max(0,ans-100):ans+100)],
    "משווים ספרה אחרי ספרה משמאל. "+M(big)+" גדול מ־"+M(small)+".")}
  if(t===1){let a=randDigits(d),b=randDigits(d);const sign=E(a<b?"&lt;":a>b?"&gt;":"=");
-  return Q("איזה סימן מתאים? "+E(fmt(a)+" ? "+fmt(b)),sign,[E("&lt;"),E("&gt;"),E("=")].filter(x=>x!==sign),
+  return Q("איזה סימן מתאים?<br>"+E(fmt(a)+" □ "+fmt(b)),sign,[E("&lt;"),E("&gt;"),E("=")].filter(x=>x!==sign),
    M(a)+(a<b?" קטן מ־":a>b?" גדול מ־":" שווה ל־")+M(b)+", לכן הסימן הוא "+sign+".")}
  if(t===2){const base=randDigits(d);const p=rnd(0,d-2);const dig=digitAt(base,p);
   const shown=String(base).split("");shown[d-1-p]="□";
